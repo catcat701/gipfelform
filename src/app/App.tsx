@@ -12,6 +12,8 @@ import { TrainingPage } from '../features/training/TrainingPage';
 import { SkiPage } from '../features/ski/SkiPage';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { OnboardingModal } from '../features/onboarding/OnboardingModal';
+import { WorkoutModal } from '../features/training/WorkoutModal';
+import { startWorkout as startWorkoutInDb, useActiveWorkout } from '../features/training/trainingStore';
 
 const TAB_KEY = 'gipfelform.lastTab';
 const TABS: TabId[] = ['heute', 'ernaehrung', 'training', 'ski'];
@@ -33,6 +35,8 @@ export function App() {
   const tabsRef = useRef<IonTabs>(null);
   const [tab, setTab] = useState<TabId>(initialTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [workoutOpen, setWorkoutOpen] = useState(false);
+  const activeWorkout = useActiveWorkout();
   const [onboardingRequested, setOnboardingRequested] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
   const profile = useProfile();
@@ -56,6 +60,11 @@ export function App() {
       selectTab,
       openSettings: () => setSettingsOpen(true),
       openOnboarding: () => setOnboardingRequested(true),
+      startWorkout: async (dayId: string) => {
+        await startWorkoutInDb(dayId);
+        setWorkoutOpen(true);
+      },
+      openWorkout: () => setWorkoutOpen(true),
     }),
     [selectTab],
   );
@@ -107,6 +116,7 @@ export function App() {
         </IonTabs>
 
         <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        <WorkoutModal workout={activeWorkout} isOpen={workoutOpen && !!activeWorkout} onClose={() => setWorkoutOpen(false)} />
         <OnboardingModal
           isOpen={onboardingOpen}
           onClose={() => {

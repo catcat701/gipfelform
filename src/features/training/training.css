@@ -41,3 +41,168 @@ ion-list.gf-list ion-label p {
   color: var(--gf-training-strong) !important;
   font-weight: 600;
 }
+
+.gf-next-title {
+  font-size: var(--gf-title2);
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.gf-progress-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  width: 72px;
+}
+.gf-progress-end .gf-num {
+  font-weight: 700;
+  font-size: var(--gf-subhead);
+}
+.gf-body-icon {
+  color: var(--gf-training);
+  font-size: 1.4em;
+}
+
+/* Trainingskalender */
+.gf-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gf-cal-grid {
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+}
+.gf-cal-labels,
+.gf-cal-week {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+.gf-cal-labels span {
+  font-size: 10px;
+  line-height: 18px;
+  color: var(--gf-label-2);
+  width: 1.6em;
+}
+.gf-cal-day {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--gf-fill);
+}
+.gf-cal-day.l1 {
+  background: color-mix(in srgb, var(--gf-training) 40%, var(--gf-surface));
+}
+.gf-cal-day.l2 {
+  background: color-mix(in srgb, var(--gf-training) 70%, var(--gf-surface));
+}
+.gf-cal-day.l3 {
+  background: var(--gf-training);
+}
+.gf-cal-day.today {
+  outline: 2px solid var(--gf-label);
+  outline-offset: 1px;
+}
+.gf-cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--gf-caption1);
+  color: var(--gf-label-2);
+}
+.gf-cal-legend .gf-cal-day {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Stepper im Plan-Editor */
+.gf-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gf-stepper button {
+  appearance: none;
+  border: 0;
+  width: 44px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gf-fill);
+  color: var(--gf-label);
+  font-size: 20px;
+  font-weight: 600;
+}
+.gf-stepper button:disabled {
+  opacity: 0.35;
+}
+.gf-stepper span {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--gf-headline);
+}
+
+/* Fortschrittsfotos */
+.gf-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+.gf-photo {
+  appearance: none;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0;
+  background: var(--gf-fill);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.gf-photo.selected {
+  border-color: var(--gf-training);
+}
+.gf-photo img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+.gf-photo span {
+  font-size: var(--gf-caption1);
+  padding: 3px 0;
+  color: var(--gf-label-2);
+}
+.gf-compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gf-compare figure {
+  margin: 0;
+}
+.gf-compare img {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+.gf-compare figcaption {
+  text-align: center;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin-top: 4px;
+}
+.gf-file-button {
+  position: relative;
+  overflow: hidden;
+}
+.gf-file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

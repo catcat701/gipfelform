@@ -4,8 +4,45 @@
  * immer gleich aussehen. Alle Datensätze tragen `sample: 1`.
  */
 import { addDays, daysBetween, fromDayKey, weekdayIndex, type DayKey } from '../core/dates';
-import type { FoodEntry, SkiDay, WaterEntry, WeightEntry, Workout } from '../core/db';
-import { PLAN, type TrainingDayId } from '../features/training/plan';
+import type { FoodEntry, SkiDay, WaterEntry, WeightEntry } from '../core/db';
+import { PLAN } from '../features/training/plan';
+import { getExercise } from '../features/training/library';
+import { completeSet, createWorkout, finish, sessionsFor, updateSet, type Workout, type WorkoutContext } from '../features/training/workout';
+
+/** Startgewichte der Beispielperson (erste Einheit), danach übernimmt die Progression. */
+const SAMPLE_START_KG: Record<string, number> = {
+  'bench-press': 50, 'incline-db-press': 16, 'seated-db-press': 14, 'cable-lateral-raise': 5, 'rope-pushdown': 20,
+  'overhead-cable-extension': 15, 'pull-up': 0, 'chest-supported-row': 40, 'close-grip-pulldown': 45, 'face-pull': 15,
+  'ez-curl': 25, 'hammer-curl': 12, 'cable-crunch': 30, 'back-squat': 60, 'romanian-deadlift': 60, 'leg-press': 120,
+  'seated-leg-curl': 35, 'standing-calf-raise': 60, 'hanging-leg-raise': 0, 'incline-bench-press': 45, 'wide-pulldown': 50,
+  'seated-cable-row': 45, 'cable-fly': 10, 'db-lateral-raise': 8, 'incline-db-curl': 10, 'bar-pushdown': 22.5,
+};
+
+function sampleSkiDay(date: DayKey, areaId: string, i: number): SkiDay {
+  const big = i === 0;
+  return {
+    date,
+    areaId,
+    distanceKm: big ? 38.6 : 29.4,
+    pisteKm: big ? 31.2 : 23.8,
+    verticalDownM: big ? 7420 : 6180,
+    verticalUpM: big ? 7380 : 6150,
+    runs: big ? 14 : 9,
+    lifts: big ? 15 : 10,
+    maxSpeedKmh: big ? 71 : 76,
+    avgDownhillKmh: big ? 34 : 37,
+    activeMin: big ? 268 : 231,
+    timeMin: big
+      ? { downhill: 118, lift: 150, break: 75, queue: 22, walk: 9 }
+      : { downhill: 96, lift: 135, break: 60, queue: 14, walk: 7 },
+    highestM: big ? 1967 : 2224,
+    longestRunM: big ? 4100 : 7500,
+    fastestRunKmh: big ? 44 : 47,
+    steepestPct: big ? 52 : 61,
+    extraKcal: big ? 660 : 590,
+    sample: 1,
+  };
+}
 
 /** Kleiner, schneller Zufallsgenerator mit Seed (mulberry32). */
 export function seededRandom(seed: number): () => number {
@@ -88,48 +125,45 @@ export function generateSampleData(today: DayKey, seed = 7): SampleData {
     data.weights.push({ date, kg: Math.round(kg * 10) / 10, at: atTime(date, 7, 15), sample: 1 });
   }
 
-  // Training: vier Einheiten pro Woche, reihum; Skitage am Wochenende im Dezember
-  const rotation: TrainingDayId[] = PLAN.map((d) => d.id);
+  // Training: vier Einheiten pro Woche, reihum, mit echter Progression
+  // (die App-Logik selbst schlägt die Gewichte vor – so sieht der Verlauf realistisch aus)
+  const done: Workout[] = [];
+  const ctx: WorkoutContext = {
+    history: (id) => sessionsFor(done, id),
+    equipment: (id) => getExercise(id).equipment,
+  };
   let next = 0;
   const trainingWeekdays = new Set([0, 1, 3, 4]); // Mo, Di, Do, Fr
   for (let i = 0; i <= 41; i++) {
     const date = addDays(start, i);
     if (date === today) continue;
-    const weekday = weekdayIndex(date);
-    if (!trainingWeekdays.has(weekday) || rnd() < 0.1) continue;
-    const dayId = rotation[next % rotation.length]!;
+    if (!trainingWeekdays.has(weekdayIndex(date)) || rnd() < 0.1) continue;
+    const day = PLAN[next % PLAN.length]!;
     next++;
-    const day = PLAN.find((d) => d.id === dayId)!;
     const startedAt = atTime(date, 17, 30);
-    const durationMin = 50 + Math.round(rnd() * 12);
-    data.workouts.push({
-      date,
-      dayId,
-      startedAt,
-      endedAt: startedAt + durationMin * 60_000,
-      durationMin,
-      sets: day.exercises.flatMap((e) =>
-        Array.from({ length: e.sets }, () => ({ exerciseId: e.exerciseId, kg: 0, reps: e.repsMax, done: true })),
-      ),
-      sample: 1,
+    let w = createWorkout(day, ctx, startedAt, date);
+    let t = startedAt + 8 * 60_000;
+    w.exercises.forEach((ex, exIdx) => {
+      ex.sets.forEach((set, setIdx) => {
+        const kg = set.kg > 0 ? set.kg : (SAMPLE_START_KG[ex.exerciseId] ?? 20);
+        // Meist geschafft, manchmal eine Wiederholung weniger
+        const reps = Math.max(ex.target.repsMin - 1, set.reps - (rnd() < 0.25 ? 1 : 0));
+        w = updateSet(w, exIdx, setIdx, { kg, reps });
+        t += 45_000;
+        w = completeSet(w, exIdx, setIdx, t, sessionsFor(done, ex.exerciseId)).workout;
+        t += ex.target.restSec * 1000;
+      });
     });
+    const finished = { ...finish(w, t + 60_000), sample: 1 as const };
+    done.push(finished);
   }
+  data.workouts.push(...done);
 
   // Zwei Skitage am letzten Wochenende (Fellhorn, dann Nebelhorn)
   const lastSunday = addDays(today, -(fromDayKey(today).getDay() || 7));
   const skiDates = [addDays(lastSunday, -1), lastSunday].filter((d) => daysBetween(start, d) >= 0);
   skiDates.forEach((date, i) => {
-    data.skiDays.push({
-      date,
-      areaId: i === 0 ? 'fellhorn-kanzelwand' : 'nebelhorn',
-      distanceKm: i === 0 ? 38.6 : 29.4,
-      verticalDownM: i === 0 ? 7420 : 6180,
-      runs: i === 0 ? 14 : 9,
-      maxSpeedKmh: i === 0 ? 71 : 76,
-      activeMin: i === 0 ? 268 : 231,
-      extraKcal: i === 0 ? 660 : 590,
-      sample: 1,
-    });
+    data.skiDays.push(sampleSkiDay(date, i === 0 ? 'fellhorn-kanzelwand' : 'nebelhorn', i));
   });
 
   // Essen und Wasser

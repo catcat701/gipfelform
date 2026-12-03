@@ -5,7 +5,7 @@
  */
 import { fromDayKey, type DayKey } from './dates';
 
-export const NBSP = ' ';
+export const NBSP = '\u00a0';
 export const MINUS = '−';
 
 const cache = new Map<string, Intl.NumberFormat>();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXERCISES, PLAN, dayById, estimatedMinutes, nextTrainingDay, setsOfDay, weeklySetsByMuscle } from './plan';
+import { PLAN, dayById, estimatedMinutes, nextTrainingDay, setsOfDay, weeklySetsByMuscle } from './plan';
+import { findExercise } from './library';
 
 describe('Freigegebener Plan', () => {
   it('hat die vier Tage in der vereinbarten Reihenfolge', () => {
@@ -9,7 +10,7 @@ describe('Freigegebener Plan', () => {
   it('kennt jede Übung und hat gültige Bereiche', () => {
     for (const day of PLAN) {
       for (const e of day.exercises) {
-        expect(EXERCISES[e.exerciseId], e.exerciseId).toBeDefined();
+        expect(findExercise(e.exerciseId), e.exerciseId).toBeDefined();
         expect(e.repsMin).toBeLessThanOrEqual(e.repsMax);
         expect(e.sets).toBeGreaterThan(0);
         expect(e.restSec).toBeGreaterThanOrEqual(60);

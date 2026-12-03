@@ -4,31 +4,11 @@
  *
  * Hier stehen nur Übungen, Sätze, Wiederholungsbereiche und Pausen –
  * keine persönlichen Gewichte. Die trägst du beim ersten Training ein.
+ * Änderungen aus dem Plan-Editor liegen in der Datenbank; dies ist die Vorlage.
  */
+import { MUSCLE_NAMES, getExercise, type Exercise } from './library';
 
-export type TrainingDayId = 'push' | 'pull' | 'legs' | 'upper';
-
-export type Muscle =
-  | 'chest'
-  | 'back'
-  | 'shoulders'
-  | 'biceps'
-  | 'triceps'
-  | 'quads'
-  | 'hamstrings'
-  | 'glutes'
-  | 'calves'
-  | 'abs';
-
-export type Equipment = 'barbell' | 'dumbbell' | 'cable' | 'machine' | 'bodyweight' | 'ez-bar';
-
-export interface Exercise {
-  id: string;
-  name: string;
-  equipment: Equipment;
-  /** Muskelgruppe, für die die Sätze in der Wochenbilanz zählen. */
-  primary: Muscle;
-}
+export type TrainingDayId = string;
 
 export interface PlannedExercise {
   exerciseId: string;
@@ -47,35 +27,6 @@ export interface TrainingDay {
   focus: string;
   exercises: PlannedExercise[];
 }
-
-export const EXERCISES: Record<string, Exercise> = {
-  'bench-press': { id: 'bench-press', name: 'Bankdrücken (Langhantel)', equipment: 'barbell', primary: 'chest' },
-  'incline-db-press': { id: 'incline-db-press', name: 'Schrägbankdrücken Kurzhantel (30°)', equipment: 'dumbbell', primary: 'chest' },
-  'seated-db-press': { id: 'seated-db-press', name: 'Schulterdrücken Kurzhantel, sitzend', equipment: 'dumbbell', primary: 'shoulders' },
-  'cable-lateral-raise': { id: 'cable-lateral-raise', name: 'Seitheben am Kabel', equipment: 'cable', primary: 'shoulders' },
-  'rope-pushdown': { id: 'rope-pushdown', name: 'Trizepsdrücken am Kabel (Seil)', equipment: 'cable', primary: 'triceps' },
-  'overhead-cable-extension': { id: 'overhead-cable-extension', name: 'Überkopf-Trizepsstrecken am Kabel', equipment: 'cable', primary: 'triceps' },
-  'pull-up': { id: 'pull-up', name: 'Klimmzüge', equipment: 'bodyweight', primary: 'back' },
-  'chest-supported-row': { id: 'chest-supported-row', name: 'Brustgestütztes Rudern (T-Bar/Maschine)', equipment: 'machine', primary: 'back' },
-  'close-grip-pulldown': { id: 'close-grip-pulldown', name: 'Enger Latzug, neutraler Griff', equipment: 'cable', primary: 'back' },
-  'face-pull': { id: 'face-pull', name: 'Face Pulls', equipment: 'cable', primary: 'shoulders' },
-  'ez-curl': { id: 'ez-curl', name: 'SZ-Curls', equipment: 'ez-bar', primary: 'biceps' },
-  'hammer-curl': { id: 'hammer-curl', name: 'Hammercurls', equipment: 'dumbbell', primary: 'biceps' },
-  'cable-crunch': { id: 'cable-crunch', name: 'Kabel-Crunches', equipment: 'cable', primary: 'abs' },
-  'back-squat': { id: 'back-squat', name: 'Kniebeuge (Langhantel)', equipment: 'barbell', primary: 'quads' },
-  'romanian-deadlift': { id: 'romanian-deadlift', name: 'Rumänisches Kreuzheben', equipment: 'barbell', primary: 'hamstrings' },
-  'leg-press': { id: 'leg-press', name: 'Beinpresse', equipment: 'machine', primary: 'quads' },
-  'seated-leg-curl': { id: 'seated-leg-curl', name: 'Beinbeuger sitzend', equipment: 'machine', primary: 'hamstrings' },
-  'standing-calf-raise': { id: 'standing-calf-raise', name: 'Wadenheben stehend', equipment: 'machine', primary: 'calves' },
-  'hanging-leg-raise': { id: 'hanging-leg-raise', name: 'Hängendes Beinheben', equipment: 'bodyweight', primary: 'abs' },
-  'incline-bench-press': { id: 'incline-bench-press', name: 'Schrägbankdrücken (Langhantel)', equipment: 'barbell', primary: 'chest' },
-  'wide-pulldown': { id: 'wide-pulldown', name: 'Latzug breit', equipment: 'cable', primary: 'back' },
-  'seated-cable-row': { id: 'seated-cable-row', name: 'Kabelrudern sitzend', equipment: 'cable', primary: 'back' },
-  'cable-fly': { id: 'cable-fly', name: 'Kabel-Flys', equipment: 'cable', primary: 'chest' },
-  'db-lateral-raise': { id: 'db-lateral-raise', name: 'Seitheben Kurzhantel', equipment: 'dumbbell', primary: 'shoulders' },
-  'incline-db-curl': { id: 'incline-db-curl', name: 'Schrägbank-Curls (Kurzhantel)', equipment: 'dumbbell', primary: 'biceps' },
-  'bar-pushdown': { id: 'bar-pushdown', name: 'Trizepsdrücken (Stange)', equipment: 'cable', primary: 'triceps' },
-};
 
 export const PLAN: TrainingDay[] = [
   {
@@ -134,37 +85,22 @@ export const PLAN: TrainingDay[] = [
   },
 ];
 
-export const MUSCLE_LABELS: Record<Muscle, string> = {
-  chest: 'Brust',
-  back: 'Rücken',
-  shoulders: 'Schultern',
-  biceps: 'Bizeps',
-  triceps: 'Trizeps',
-  quads: 'Beine',
-  hamstrings: 'Beine',
-  glutes: 'Beine',
-  calves: 'Waden',
-  abs: 'Bauch',
-};
-
-export function exerciseOf(planned: PlannedExercise): Exercise {
-  const ex = EXERCISES[planned.exerciseId];
-  if (!ex) throw new Error(`Unbekannte Übung: ${planned.exerciseId}`);
-  return ex;
+export function exerciseOf(planned: PlannedExercise, custom: readonly Exercise[] = []): Exercise {
+  return getExercise(planned.exerciseId, custom);
 }
 
-export function dayById(id: TrainingDayId, plan: TrainingDay[] = PLAN): TrainingDay {
-  const day = plan.find((d) => d.id === id);
+export function dayById(id: TrainingDayId, plan: readonly TrainingDay[] = PLAN): TrainingDay {
+  const day = plan.find((d) => d.id === id) ?? PLAN.find((d) => d.id === id);
   if (!day) throw new Error(`Unbekannter Trainingstag: ${id}`);
   return day;
 }
 
 /** Harte Sätze pro Woche je Muskelgruppe (Beine zusammengefasst). */
-export function weeklySetsByMuscle(plan: TrainingDay[] = PLAN): Record<string, number> {
+export function weeklySetsByMuscle(plan: readonly TrainingDay[] = PLAN, custom: readonly Exercise[] = []): Record<string, number> {
   const out: Record<string, number> = {};
   for (const day of plan) {
     for (const p of day.exercises) {
-      const label = MUSCLE_LABELS[exerciseOf(p).primary];
+      const label = MUSCLE_NAMES[exerciseOf(p, custom).primary];
       out[label] = (out[label] ?? 0) + p.sets;
     }
   }
@@ -196,10 +132,11 @@ export function estimatedMinutes(day: TrainingDay): number {
 }
 
 /** Die nächste Einheit in der Reihenfolge nach der zuletzt trainierten. */
-export function nextTrainingDay(lastDayId: TrainingDayId | undefined, plan: TrainingDay[] = PLAN): TrainingDay {
+export function nextTrainingDay(lastDayId: TrainingDayId | undefined, plan: readonly TrainingDay[] = PLAN): TrainingDay {
   const first = plan[0];
   if (!first) throw new Error('Leerer Plan');
   if (!lastDayId) return first;
   const idx = plan.findIndex((d) => d.id === lastDayId);
+  if (idx < 0) return first;
   return plan[(idx + 1) % plan.length] ?? first;
 }

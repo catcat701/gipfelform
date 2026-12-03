@@ -1,48 +1,89 @@
-import { IonBadge, IonItem, IonLabel, IonList, IonNavLink, IonNote } from '@ionic/react';
-import { barbell, timeOutline } from 'ionicons/icons';
+import { IonBadge, IonButton, IonIcon, IonItem, IonLabel, IonList, IonNavLink } from '@ionic/react';
+import { barbell, bodyOutline, createOutline, timeOutline, trendingUp } from 'ionicons/icons';
 
-import { todayKey } from '../../core/dates';
-import { formatDuration, formatShortDate, formatWeekdayShort, plural } from '../../core/format';
-import { useHistory } from '../../core/store';
-import { db } from '../../core/db';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { PLAN, dayById, estimatedMinutes, nextTrainingDay, setsOfDay, weeklySetsByMuscle } from './plan';
+import { useApp } from '../../app/AppContext';
+import { clock, useNow } from '../../core/hooks';
+import { startOfWeek, todayKey } from '../../core/dates';
+import { formatDuration, formatKg, formatShortDate, formatWeekdayShort, plural } from '../../core/format';
+import { estimatedMinutes, nextTrainingDay, setsOfDay, weeklySetsByMuscle } from './plan';
+import { exerciseOverview, weeklyActualSets } from './stats';
+import { elapsedMs, summarize } from './workout';
+import { useActiveWorkout, useCustomExercises, useDoneWorkouts, usePlan } from './trainingStore';
 import { TrainingDayPage } from './TrainingDayPage';
+import { ExerciseProgressPage } from './ExerciseProgressPage';
+import { PlanEditorPage } from './PlanEditorPage';
+import { BodyPage } from './BodyPage';
+import { TrainingCalendar } from './TrainingCalendar';
 import { Card } from '../../ui/Card';
+import { MeterList } from '../../ui/Meter';
 import { Page } from '../../ui/Page';
-import { RankedBars } from '../../ui/RankedBars';
+import { Sparkline } from '../../ui/Sparkline';
 import './training.css';
 
 export function TrainingPage() {
-  const history = useHistory(todayKey());
-  const recent = useLiveQuery(() => db.workouts.orderBy('startedAt').reverse().limit(5).toArray(), []);
-  const next = nextTrainingDay(history?.lastWorkout?.dayId);
-  const volume = Object.entries(weeklySetsByMuscle()).map(([name, value]) => ({ name, value }));
+  const { startWorkout, openWorkout } = useApp();
+  const plan = usePlan();
+  const custom = useCustomExercises();
+  const done = useDoneWorkouts() ?? [];
+  const active = useActiveWorkout();
+  const now = useNow(1000, !!active);
+  const today = todayKey();
+  const last = done[0];
+  const next = nextTrainingDay(last?.dayId, plan);
+  const planned = weeklySetsByMuscle(plan, custom);
+  const actual = weeklyActualSets(done, startOfWeek(today), custom);
+  const overview = exerciseOverview(done, custom);
 
   return (
-    <Page title="Training" subtitle="Push · Pull · Beine · Oberkörper, flexibel reihum">
-      <Card mod="mod-training" icon={barbell} title="Als Nächstes" meta={`ca.\u00a0${formatDuration(estimatedMinutes(next))}`}>
-        <div>
-          <p className="gf-next-title">{next.name}</p>
-          <p className="gf-secondary">{next.focus}</p>
-        </div>
-        <IonNavLink routerDirection="forward" component={() => <TrainingDayPage dayId={next.id} />}>
-          <button className="gf-button block">Übungen ansehen</button>
+    <Page
+      title="Training"
+      subtitle="Push · Pull · Beine · Oberkörper, flexibel reihum"
+      actions={
+        <IonNavLink routerDirection="forward" component={() => <PlanEditorPage />}>
+          <IonButton aria-label="Plan bearbeiten">
+            <IonIcon slot="icon-only" icon={createOutline} />
+          </IonButton>
         </IonNavLink>
-        <p className="gf-secondary gf-footnote">
-          Workout-Modus mit Pausentimer, Gewichtsvorschlägen und Rekorden kommt mit dem nächsten Trainings-Update.
-        </p>
-      </Card>
+      }
+    >
+      {active ? (
+        <Card mod="mod-training" icon={barbell} title="Training läuft" meta={active.pausedAt ? 'pausiert' : clock(elapsedMs(active, now))}>
+          <div>
+            <p className="gf-next-title">{active.dayName}</p>
+            <p className="gf-secondary">
+              {summarize(active).doneSets} von {summarize(active).plannedSets} Sätzen erledigt
+            </p>
+          </div>
+          <button className="gf-button block" onClick={openWorkout}>
+            Fortsetzen
+          </button>
+        </Card>
+      ) : (
+        <Card mod="mod-training" icon={barbell} title="Als Nächstes" meta={`ca.\u00a0${formatDuration(estimatedMinutes(next))}`}>
+          <div>
+            <p className="gf-next-title">{next.name}</p>
+            <p className="gf-secondary">{next.focus}</p>
+            {last && (
+              <p className="gf-secondary gf-footnote">
+                Zuletzt: {last.dayName}, {formatWeekdayShort(last.date)} {formatShortDate(last.date)}
+              </p>
+            )}
+          </div>
+          <button className="gf-button block" onClick={() => void startWorkout(next.id)}>
+            {next.name} starten
+          </button>
+        </Card>
+      )}
 
       <h2 className="gf-section-title">Dein Plan</h2>
       <IonList inset className="gf-list" aria-label="Trainingstage">
-        {PLAN.map((d) => (
+        {plan.map((d) => (
           <IonNavLink key={d.id} routerDirection="forward" component={() => <TrainingDayPage dayId={d.id} />}>
             <IonItem button detail lines="full">
               <IonLabel>
                 <h3>
                   {d.name}
-                  {d.id === next.id && <IonBadge className="gf-badge-next">Als Nächstes</IonBadge>}
+                  {!active && d.id === next.id && <IonBadge className="gf-badge-next">Als Nächstes</IonBadge>}
                 </h3>
                 <p>{d.focus}</p>
                 <p>
@@ -55,29 +96,55 @@ export function TrainingPage() {
         ))}
       </IonList>
 
-      <Card mod="mod-training" title="Harte Sätze pro Woche" meta="laut Plan">
-        <RankedBars items={volume} color="var(--gf-training)" unit="Sätze" />
+      <Card mod="mod-training" title="Diese Woche" meta="Sätze je Muskelgruppe">
+        <MeterList
+          color="var(--gf-training)"
+          items={Object.entries(planned)
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, target]) => ({ name, value: actual[name] ?? 0, target, unit: 'Sätze' }))}
+        />
       </Card>
 
-      <Card mod="mod-training" icon={timeOutline} title="Letzte Einheiten">
-        {recent && recent.length > 0 ? (
-          <IonList inset className="gf-plain-list" aria-label="Letzte Einheiten">
-            {recent.map((w) => (
-              <IonItem key={w.id} lines="full">
-                <IonLabel>
-                  <h3>{dayById(w.dayId).name}</h3>
-                  <p>
-                    {formatWeekdayShort(w.date)}, {formatShortDate(w.date)}
-                  </p>
-                </IonLabel>
-                <IonNote slot="end">{w.durationMin ? formatDuration(w.durationMin) : '–'}</IonNote>
-              </IonItem>
+      <Card mod="mod-training" icon={timeOutline} title="Kalender" meta="12 Wochen">
+        <TrainingCalendar workouts={done} today={today} />
+      </Card>
+
+      <Card mod="mod-training" icon={trendingUp} title="Fortschritt" meta="geschätztes 1RM">
+        {overview.length === 0 ? (
+          <p className="gf-secondary">Nach dem ersten Training siehst du hier für jede Übung deinen Verlauf.</p>
+        ) : (
+          <IonList inset className="gf-plain-list" aria-label="Übungen mit Verlauf">
+            {overview.map((o) => (
+              <IonNavLink key={o.exerciseId} routerDirection="forward" component={() => <ExerciseProgressPage exerciseId={o.exerciseId} />}>
+                <IonItem button detail lines="full">
+                  <IonLabel>
+                    <h3>{o.name}</h3>
+                    <p>
+                      {plural(o.sessions, 'Einheit', 'Einheiten')} · zuletzt {formatShortDate(o.lastDate)}
+                    </p>
+                  </IonLabel>
+                  <div slot="end" className="gf-progress-end mod-training">
+                    <span className="gf-num">{o.bestE1rm > 0 ? formatKg(o.bestE1rm, 0) : `${o.bestReps} Wdh.`}</span>
+                    <Sparkline values={o.recentE1rm} label={`Verlauf ${o.name}`} width={64} height={22} />
+                  </div>
+                </IonItem>
+              </IonNavLink>
             ))}
           </IonList>
-        ) : (
-          <p className="gf-secondary">Noch keine Einheit. Deine erste startest du mit dem nächsten Update direkt hier.</p>
         )}
       </Card>
+
+      <IonNavLink routerDirection="forward" component={() => <BodyPage />}>
+        <IonList inset className="gf-list" aria-label="Körper">
+          <IonItem button detail lines="none">
+            <IonIcon slot="start" icon={bodyOutline} className="gf-body-icon" aria-hidden="true" />
+            <IonLabel>
+              <h3>Körpermaße und Fotos</h3>
+              <p>Umfänge, Körperfett und Fortschrittsfotos – nur auf diesem iPhone</p>
+            </IonLabel>
+          </IonItem>
+        </IonList>
+      </IonNavLink>
     </Page>
   );
 }

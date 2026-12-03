@@ -152,3 +152,28 @@
     font-size: 17px;
   }
 }
+
+/* Ionic setzt im iOS-Modus eigene Farben auf :root.ios – unsere Tokens gewinnen. */
+:root.ios,
+:root.md {
+  --ion-background-color: var(--gf-page);
+  --ion-text-color: var(--gf-label);
+  --ion-item-background: var(--gf-surface);
+  --ion-card-background: var(--gf-surface);
+  --ion-toolbar-background: var(--gf-page);
+  --ion-border-color: var(--gf-separator);
+}
+
+/* Dunkel: Sheets liegen eine Ebene höher (iOS „elevated" Hintergründe). */
+@media (prefers-color-scheme: dark) {
+  ion-modal {
+    --gf-page: #1c1c1e;
+    --gf-surface: #2c2c2e;
+    --gf-surface-2: #3a3a3c;
+  }
+  ion-modal.gf-workout-modal {
+    --gf-page: #000000;
+    --gf-surface: #1c1c1e;
+    --gf-surface-2: #2c2c2e;
+  }
+}

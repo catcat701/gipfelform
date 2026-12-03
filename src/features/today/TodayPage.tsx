@@ -20,7 +20,10 @@ import {
 } from '../../core/store';
 import { DAY_TYPE_LABELS, type DayType, type Targets } from '../nutrition/targets';
 import { NutritionSummary } from '../nutrition/NutritionSummary';
-import { dayById, estimatedMinutes, nextTrainingDay, setsOfDay } from '../training/plan';
+import { estimatedMinutes, nextTrainingDay, setsOfDay } from '../training/plan';
+import { useActiveWorkout, usePlan } from '../training/trainingStore';
+import { elapsedMs, summarize } from '../training/workout';
+import { clock, useNow } from '../../core/hooks';
 import { areaName, seasonSummary } from '../ski/areas';
 import { useWeightPrompt } from '../body/useWeightPrompt';
 import { dayStreak, targetHits, weekStreak } from './streaks';
@@ -181,22 +184,42 @@ function WaterRow({ day, targets }: { day: DayData; targets: Targets }) {
 }
 
 function TrainingCard({ day, history }: { day: DayData; history: HistoryData }) {
-  const { selectTab } = useApp();
-  const done = day.workouts[day.workouts.length - 1];
+  const { selectTab, startWorkout, openWorkout } = useApp();
+  const plan = usePlan();
+  const active = useActiveWorkout();
+  const now = useNow(1000, !!active);
+  if (active) {
+    const s = summarize(active);
+    return (
+      <Card mod="mod-training" icon={barbell} title="Training läuft" meta={active.pausedAt ? 'pausiert' : clock(elapsedMs(active, now))}>
+        <div>
+          <p className="gf-next-title">{active.dayName}</p>
+          <p className="gf-secondary">
+            {s.doneSets} von {s.plannedSets} Sätzen erledigt
+          </p>
+        </div>
+        <button className="gf-button block" onClick={openWorkout}>
+          Fortsetzen
+        </button>
+      </Card>
+    );
+  }
+  const done = day.workouts.filter((w) => w.status === 'done').at(-1);
   if (done) {
-    const d = dayById(done.dayId);
+    const s = summarize(done);
     return (
       <Card mod="mod-training" icon={barbell} title="Training" meta="Heute erledigt">
         <p className="gf-done">
           <IonIcon icon={checkmarkCircle} aria-hidden="true" />
           <span>
-            <strong>{d.name}</strong> · {formatDuration(done.durationMin ?? 0)} · {plural(done.sets.filter((s) => s.done).length, 'Satz', 'Sätze')}
+            <strong>{done.dayName}</strong> · {formatDuration(done.durationMin ?? 0)} · {plural(s.doneSets, 'Satz', 'Sätze')}
+            {s.records.length > 0 && ` · ${plural(s.records.length, 'Rekord', 'Rekorde')}`}
           </span>
         </p>
       </Card>
     );
   }
-  const next = nextTrainingDay(history.lastWorkout?.dayId);
+  const next = nextTrainingDay(history.lastWorkout?.dayId, plan);
   return (
     <Card mod="mod-training" icon={barbell} title="Training" meta="Als Nächstes">
       <div>
@@ -207,9 +230,14 @@ function TrainingCard({ day, history }: { day: DayData; history: HistoryData }) 
           {formatDuration(estimatedMinutes(next))}
         </p>
       </div>
-      <button className="gf-button secondary block" onClick={() => selectTab('training')}>
-        Plan ansehen
-      </button>
+      <div className="gf-button-row">
+        <button className="gf-button" onClick={() => void startWorkout(next.id)}>
+          Starten
+        </button>
+        <button className="gf-button secondary" onClick={() => selectTab('training')}>
+          Plan
+        </button>
+      </div>
     </Card>
   );
 }

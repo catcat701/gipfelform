@@ -25,7 +25,7 @@ describe('Tagesdaten', () => {
     expect(day.waterMl).toBe(750);
     expect(day.dayType).toBe('rest');
 
-    await db.workouts.add({ date: '2026-12-03', dayId: 'push', startedAt: 1, durationMin: 45, sets: [] });
+    await db.workouts.add({ date: '2026-12-03', dayId: 'push', dayName: 'Push', status: 'done', startedAt: 1, pausedMs: 0, durationMin: 45, exercises: [] });
     day = await loadDay('2026-12-03');
     expect(day.dayType).toBe('training');
 
@@ -41,7 +41,7 @@ describe('Tagesdaten', () => {
     const profile = (await db.profile.get('me'))!;
     const training = targetsForDay(profile, {
       dayType: 'training',
-      workouts: [{ date: 'x', dayId: 'push', startedAt: 0, durationMin: 45, sets: [] }],
+      workouts: [{ date: 'x', dayId: 'push', dayName: 'Push', status: 'done', startedAt: 0, pausedMs: 0, durationMin: 45, exercises: [] }],
     });
     expect(training.kcal).toBe(3310);
     await saveProfile({ ...defaultProfileInput(), manualTargets: { rest: { kcal: 2500, proteinG: 150, fatG: 70, carbsG: 290 } } });

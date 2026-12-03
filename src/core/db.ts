@@ -6,7 +6,11 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { DayKey } from './dates';
 import type { ActivityLevel, DayType, Goal, Sex } from '../features/nutrition/targets';
-import type { TrainingDayId } from '../features/training/plan';
+import type { Workout } from '../features/training/workout';
+import type { SkiDaySummary, TrackPoint } from '../features/ski/types';
+import type { FoodItem, Recipe } from '../features/nutrition/foodTypes';
+
+export type { Workout };
 
 export interface Profile {
   id: 'me';
@@ -28,6 +32,8 @@ export interface Profile {
   mealSlots: string[];
   /** Eigene Ziele statt Formel (Option „Eigene Zielwerte"). */
   manualTargets?: Partial<Record<DayType, { kcal: number; proteinG: number; fatG: number; carbsG: number }>>;
+  /** Korrektur aus dem adaptiven Bedarf (kcal/Tag), vom Nutzer übernommen. */
+  tdeeOffsetKcal?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -54,47 +60,92 @@ export interface FoodEntry {
   date: DayKey;
   meal: string;
   name: string;
+  /** Herkunft: "bls:B123", "off:4001234567890", "custom:5", "recipe:3", "photo" … */
+  foodKey?: string;
   grams: number;
   kcal: number;
   proteinG: number;
   carbsG: number;
   fatG: number;
   fiberG?: number;
+  sugarG?: number;
+  saltG?: number;
   at: number;
   sample?: 1;
 }
 
-export interface WorkoutSet {
-  exerciseId: string;
-  kg: number;
-  reps: number;
-  done: boolean;
-}
-
-export interface Workout {
-  id?: number;
-  date: DayKey;
-  dayId: TrainingDayId;
-  startedAt: number;
-  endedAt?: number;
-  durationMin?: number;
-  sets: WorkoutSet[];
-  note?: string;
-  sample?: 1;
-}
-
-export interface SkiDay {
+/** Ein Skitag: Zusammenfassung für Übersichten (Details in `details`). */
+export interface SkiDay extends SkiDaySummary {
   id?: number;
   date: DayKey;
   areaId: string;
-  distanceKm: number;
-  verticalDownM: number;
-  runs: number;
-  maxSpeedKmh: number;
-  /** Zeit in Bewegung (Abfahrten + Lift) in Minuten. */
-  activeMin: number;
-  extraKcal: number;
+  trackId?: number;
   sample?: 1;
+}
+
+export interface SkiTrack {
+  id?: number;
+  date: DayKey;
+  source: 'live' | 'gpx' | 'native';
+  points: TrackPoint[];
+  sample?: 1;
+}
+
+export interface Measurement {
+  id?: number;
+  date: DayKey;
+  /** Umfänge in cm, Körperfett in %. Nur gemessene Werte sind gesetzt. */
+  values: Partial<Record<'chest' | 'waist' | 'hips' | 'arm' | 'thigh' | 'calf' | 'bodyFat', number>>;
+  at: number;
+  sample?: 1;
+}
+
+export interface ProgressPhoto {
+  id?: number;
+  date: DayKey;
+  blob: Blob;
+  /** Kleines Vorschaubild als data-URL. */
+  thumb: string;
+  note?: string;
+  at: number;
+}
+
+export interface CustomFood extends FoodItem {
+  id?: number;
+}
+
+export interface StoredRecipe extends Recipe {
+  id?: number;
+}
+
+/** Zwischenspeicher für Open-Food-Facts-Produkte (offline wieder verfügbar). */
+export interface ProductCacheEntry {
+  barcode: string;
+  /** null = Produkt unbekannt (auch das merken wir uns). */
+  item: FoodItem | null;
+  fetchedAt: number;
+}
+
+/** Nutzung je Lebensmittel: zuletzt gegessen, Häufigkeit, Favorit, übliche Menge. */
+export interface FoodStat {
+  foodKey: string;
+  name: string;
+  count: number;
+  lastUsed: number;
+  lastGrams: number;
+  favorite?: 1;
+}
+
+/** Foto-Erkennung: was du auf einem Foto bestätigt hast (fürs Lernen). */
+export interface PhotoMemory {
+  id?: number;
+  foodKey: string;
+  name: string;
+  /** Bild-Merkmale des Erkennungsmodells (normiert). */
+  embedding: number[];
+  /** Welche Lebensmittel das Modell vorher vorgeschlagen hatte. */
+  predicted: string[];
+  at: number;
 }
 
 export interface DayTypeOverride {
@@ -114,8 +165,16 @@ export class GipfelformDB extends Dexie {
   foodEntries!: EntityTable<FoodEntry, 'id'>;
   workouts!: EntityTable<Workout, 'id'>;
   skiDays!: EntityTable<SkiDay, 'id'>;
+  skiTracks!: EntityTable<SkiTrack, 'id'>;
   dayTypes!: EntityTable<DayTypeOverride, 'date'>;
   settings!: EntityTable<Setting, 'key'>;
+  measurements!: EntityTable<Measurement, 'id'>;
+  photos!: EntityTable<ProgressPhoto, 'id'>;
+  customFoods!: EntityTable<CustomFood, 'id'>;
+  recipes!: EntityTable<StoredRecipe, 'id'>;
+  productCache!: EntityTable<ProductCacheEntry, 'barcode'>;
+  foodStats!: EntityTable<FoodStat, 'foodKey'>;
+  photoMemory!: EntityTable<PhotoMemory, 'id'>;
 
   constructor(name = 'gipfelform') {
     super(name);
@@ -123,11 +182,19 @@ export class GipfelformDB extends Dexie {
       profile: 'id',
       weights: '++id, date, sample',
       water: '++id, date, sample',
-      foodEntries: '++id, date, sample',
-      workouts: '++id, date, startedAt, sample',
-      skiDays: '++id, date, sample',
+      foodEntries: '++id, date, foodKey, sample',
+      workouts: '++id, date, status, startedAt, sample',
+      skiDays: '++id, date, areaId, sample',
+      skiTracks: '++id, date, sample',
       dayTypes: 'date',
       settings: 'key',
+      measurements: '++id, date, sample',
+      photos: '++id, date',
+      customFoods: '++id, name',
+      recipes: '++id, name',
+      productCache: 'barcode',
+      foodStats: 'foodKey, lastUsed, count',
+      photoMemory: '++id, foodKey',
     });
   }
 }
@@ -145,4 +212,15 @@ export async function requestPersistentStorage(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// ---------- Einstellungen (Schlüssel/Wert) ----------
+
+export async function getSetting<T>(key: string, fallback: T): Promise<T> {
+  const row = await db.settings.get(key);
+  return row === undefined ? fallback : (row.value as T);
+}
+
+export async function setSetting<T>(key: string, value: T): Promise<void> {
+  await db.settings.put({ key, value });
 }
