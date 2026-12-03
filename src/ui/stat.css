@@ -1,0 +1,66 @@
+.gf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gf-stat p {
+  margin: 0;
+}
+.gf-stat-label {
+  font-size: var(--gf-footnote);
+  font-weight: 600;
+  color: var(--gf-label-2);
+}
+.gf-stat-value {
+  font-size: var(--gf-title2);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.gf-stat-detail {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+
+/* KPI-Reihe: drei Kacheln nebeneinander, bei großer Schrift untereinander */
+.gf-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.2em), 1fr));
+  gap: 12px 16px;
+}
+.gf-kpi-row .gf-stat + .gf-stat {
+  position: relative;
+}
+
+.gf-sparkline {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+}
+.gf-sparkline .line {
+  fill: none;
+  stroke: var(--gf-label-3);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gf-sparkline .area {
+  fill: color-mix(in srgb, var(--mod) 10%, transparent);
+}
+.gf-sparkline .now {
+  fill: var(--mod);
+  stroke: var(--gf-surface);
+  stroke-width: 2;
+}
+.gf-sparkline .goal {
+  stroke: var(--gf-separator);
+  stroke-width: 1;
+}
+
+/* In KPI-Reihen etwas kleiner, damit „13.600 m" in einer Zeile bleibt */
+.gf-kpi-row .gf-stat-value {
+  font-size: var(--gf-title3);
+  white-space: nowrap;
+}

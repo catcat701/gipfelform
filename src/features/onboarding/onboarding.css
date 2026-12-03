@@ -1,0 +1,125 @@
+ion-list.list-inset.gf-form {
+  margin: 0 0 8px;
+  border-radius: var(--gf-radius-card);
+}
+.gf-form-heading {
+  font-size: var(--gf-footnote);
+  font-weight: 600;
+  color: var(--gf-label-2);
+  margin: 18px 16px 6px;
+}
+.gf-form-note {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin: 0 16px 8px;
+}
+.gf-form-error {
+  font-size: var(--gf-footnote);
+  color: var(--gf-critical);
+  margin: 8px 16px 12px;
+}
+.gf-form-segment {
+  max-width: 13em;
+}
+.gf-form-rate {
+  margin: 0 0 8px;
+  --background: var(--gf-fill);
+}
+.gf-input-end {
+  text-align: right;
+  --highlight-color-focused: var(--gf-nutrition-strong);
+}
+.gf-unit {
+  color: var(--gf-label-2);
+  margin-left: 4px;
+}
+.gf-radio-title {
+  display: block;
+  font-size: var(--gf-body);
+}
+.gf-radio-hint {
+  display: block;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  white-space: normal;
+}
+ion-radio {
+  --color-checked: var(--gf-nutrition-strong);
+  padding: 6px 0;
+}
+
+/* Einrichtung */
+.gf-onb {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+.gf-onb-hero {
+  text-align: center;
+  padding: 24px 8px 8px;
+}
+.gf-onb-hero h1 {
+  font-size: var(--gf-title1);
+  font-weight: 700;
+  margin: 12px 0 8px;
+}
+.gf-onb-hero p {
+  color: var(--gf-label-2);
+  margin: 0;
+}
+.gf-onb-features {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.gf-onb-features li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.gf-onb-features ion-icon {
+  font-size: 30px;
+  flex: none;
+  color: var(--mod);
+}
+.gf-onb-features strong {
+  display: block;
+}
+.gf-onb-features span {
+  color: var(--gf-label-2);
+  font-size: var(--gf-subhead);
+}
+.gf-onb-privacy {
+  margin-top: 24px;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  text-align: center;
+}
+.gf-onb-step {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin: 8px 16px 0;
+}
+.gf-onb h2 {
+  font-size: var(--gf-title2);
+  font-weight: 700;
+  margin: 4px 16px 12px;
+}
+.gf-onb-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.gf-app-mark {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  display: block;
+  margin: 0 auto;
+}

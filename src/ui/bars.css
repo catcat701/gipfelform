@@ -1,0 +1,32 @@
+.gf-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr 2.2em;
+  align-items: center;
+  gap: 8px 12px;
+}
+.gf-bars li {
+  display: contents;
+}
+.gf-bars-name {
+  font-size: var(--gf-subhead);
+}
+.gf-bars-track {
+  display: block;
+  height: 8px;
+}
+.gf-bars-fill {
+  display: block;
+  height: 100%;
+  /* abgerundetes Datenende, gerade an der Grundlinie */
+  border-radius: 0 4px 4px 0;
+  background: var(--bar-color);
+  min-width: 2px;
+}
+.gf-bars-value {
+  font-size: var(--gf-subhead);
+  font-weight: 600;
+  text-align: right;
+}

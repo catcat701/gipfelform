@@ -1,0 +1,98 @@
+.gf-nutri-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.gf-ring-value {
+  font-size: var(--gf-title1);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.gf-ring-caption {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin-top: 2px;
+}
+
+.gf-water-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gf-water-row .gf-water-text {
+  flex: 1;
+  min-width: min(9em, 100%);
+}
+.gf-water-row .gf-water-text strong {
+  font-size: var(--gf-headline);
+}
+.gf-water-row .gf-water-text span {
+  display: block;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+
+.gf-targets-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--gf-subhead);
+}
+.gf-targets-table th,
+.gf-targets-table td {
+  text-align: right;
+  padding: 8px 0 8px 8px;
+  border-bottom: 0.5px solid var(--gf-separator);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gf-targets-table th:first-child,
+.gf-targets-table td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.gf-targets-table thead th {
+  font-size: var(--gf-footnote);
+  font-weight: 600;
+  color: var(--gf-label-2);
+}
+.gf-targets-table tbody tr:last-child td,
+.gf-targets-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.gf-targets-table tbody th {
+  font-weight: 600;
+}
+.gf-targets-table .gf-current {
+  color: var(--gf-nutrition-strong);
+}
+
+.gf-meal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 0.5px solid var(--gf-separator);
+}
+.gf-meal:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.gf-meal-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.gf-meal-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--gf-subhead);
+  color: var(--gf-label-2);
+}
+.gf-meal-item span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

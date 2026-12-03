@@ -1,0 +1,65 @@
+.gf-meters {
+  container-type: inline-size;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: min(100%, 11em);
+}
+.gf-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'text text'
+    'bar figure';
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+}
+.gf-meter-text {
+  grid-area: text;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gf-meter-name {
+  font-size: var(--gf-subhead);
+  font-weight: 600;
+}
+.gf-meter-status {
+  font-size: var(--gf-subhead);
+  color: var(--gf-label-2);
+}
+.gf-meter-bar {
+  grid-area: bar;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--meter-color) 18%, var(--gf-surface));
+  overflow: hidden;
+}
+.gf-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--meter-color);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gf-meter-figure {
+  grid-area: figure;
+  min-width: 6.6em;
+  text-align: right;
+  font-size: var(--gf-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Große Schrift: Zahl unter den Balken statt daneben */
+@container (max-width: 15em) {
+  .gf-meter {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'text' 'bar' 'figure';
+  }
+}

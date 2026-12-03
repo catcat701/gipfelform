@@ -1,0 +1,36 @@
+.gf-ring {
+  position: relative;
+  flex: none;
+  width: min(var(--ring-size), 100%);
+  aspect-ratio: 1;
+}
+.gf-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gf-ring-track {
+  stroke: color-mix(in srgb, var(--ring-color) 18%, var(--gf-surface));
+}
+.gf-ring-fill {
+  stroke: var(--ring-color);
+  animation: gf-ring-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gf-ring-over {
+  stroke: color-mix(in srgb, var(--ring-color) 70%, #000);
+}
+.gf-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18%;
+}
+@keyframes gf-ring-in {
+  from {
+    stroke-dasharray: 0 10000;
+  }
+}

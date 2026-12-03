@@ -1,0 +1,81 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
+// GitHub Pages liefert die App unter https://catcat701.github.io/gipfelform/ aus.
+const BASE = '/gipfelform/';
+
+export default defineConfig({
+  base: BASE,
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
+  plugins: [
+    react(),
+    VitePWA({
+      // "prompt": Ein Update wird nie mitten im Training eingespielt –
+      // die App zeigt einen Hinweis, und du lädst neu, wenn es passt.
+      registerType: 'prompt',
+      injectRegister: false,
+      includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.svg'],
+      manifest: {
+        id: BASE,
+        name: 'Gipfelform',
+        short_name: 'Gipfelform',
+        description: 'Training, Ernährung und Ski – offline, nur auf deinem iPhone.',
+        lang: 'de',
+        dir: 'ltr',
+        start_url: BASE,
+        scope: BASE,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f2f2f7',
+        theme_color: '#f2f2f7',
+        categories: ['health', 'fitness', 'sports'],
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'],
+        navigateFallback: `${BASE}index.html`,
+        cleanupOutdatedCaches: true,
+        // Ionic lädt Komponenten als einzelne Chunks nach – alle vorab cachen,
+        // damit die App auch beim allerersten Offline-Start vollständig ist.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    // Ionic (iOS-Komponenten) ist als Bibliothek ~1,2 MB groß (~250 KB gzip).
+    // Sie wird einmal offline zwischengespeichert; App-Code bleibt klein.
+    chunkSizeWarningLimit: 1300,
+    rolldownOptions: {
+      output: {
+        // Bibliotheken in eigene Dateien: kleinere Teile, und nach einem
+        // App-Update muss das iPhone nur den geänderten App-Code neu laden.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'ionic', test: /node_modules[\\/](@ionic|@stencil|ionicons)[\\/]/ },
+            { name: 'data', test: /node_modules[\\/](dexie|dexie-react-hooks)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
+  test: {
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    environment: 'node',
+    setupFiles: ['./src/test-setup.ts'],
+  },
+});

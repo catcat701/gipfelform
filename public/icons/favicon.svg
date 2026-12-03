@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Gipfelform: Gipfel im ersten Morgenlicht. Wenige gefüllte, sich
+       überlappende Formen; das System rundet die Ecken selbst ab. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2443"/>
+      <stop offset="1" stop-color="#1f5fa6"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa064"/>
+      <stop offset="1" stop-color="#f47230"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="680" cy="372" r="118" fill="url(#sun)"/>
+  <path d="M120 1024 L478 452 L612 640 L730 496 L1024 900 L1024 1024 Z" fill="#7fb6ee" fill-opacity="0.9"/>
+  <path d="M40 1024 L420 318 L800 1024 Z" fill="#f5f8fc"/>
+  <path d="M420 318 L800 1024 L520 1024 L470 640 Z" fill="#d4e0ee"/>
+</svg>

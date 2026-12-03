@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { IonApp, IonIcon, IonLabel, IonNav, IonTab, IonTabBar, IonTabButton, IonTabs, IonToast } from '@ionic/react';
+import { barbell, barbellOutline, restaurant, restaurantOutline, snow, snowOutline, today, todayOutline } from 'ionicons/icons';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+
+import { AppContext, type AppActions, type TabId } from './AppContext';
+import { isPreview } from '../core/db';
+import { useProfile } from '../core/store';
+import { TodayPage } from '../features/today/TodayPage';
+import { NutritionPage } from '../features/nutrition/NutritionPage';
+import { TrainingPage } from '../features/training/TrainingPage';
+import { SkiPage } from '../features/ski/SkiPage';
+import { SettingsModal } from '../features/settings/SettingsModal';
+import { OnboardingModal } from '../features/onboarding/OnboardingModal';
+
+const TAB_KEY = 'gipfelform.lastTab';
+const TABS: TabId[] = ['heute', 'ernaehrung', 'training', 'ski'];
+
+function initialTab(): TabId {
+  const hashTab = location.hash.split('/')[1] as TabId | undefined;
+  if (hashTab && TABS.includes(hashTab)) return hashTab;
+  const stored = localStorage.getItem(TAB_KEY) as TabId | null;
+  return stored && TABS.includes(stored) ? stored : 'heute';
+}
+
+// Die Seiten-Wurzeln einmal anlegen, damit IonNav sie nicht neu aufbaut.
+const rootToday = () => <TodayPage />;
+const rootNutrition = () => <NutritionPage />;
+const rootTraining = () => <TrainingPage />;
+const rootSki = () => <SkiPage />;
+
+export function App() {
+  const tabsRef = useRef<IonTabs>(null);
+  const [tab, setTab] = useState<TabId>(initialTab);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [onboardingRequested, setOnboardingRequested] = useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
+  const profile = useProfile();
+  // Beim ersten Start (noch kein Profil) die Einrichtung zeigen – einmal pro Sitzung.
+  const onboardingOpen = onboardingRequested || (profile === null && !onboardingDismissed);
+
+  // Zuletzt offenen Tab wiederherstellen (iOS-Apps machen dort weiter, wo man war).
+  useEffect(() => {
+    const start = initialTab();
+    void customElements.whenDefined('ion-tabs').then(() => {
+      requestAnimationFrame(() => tabsRef.current?.selectTabWithoutRouter(start));
+    });
+  }, []);
+
+  const selectTab = useCallback((t: TabId) => {
+    tabsRef.current?.selectTabWithoutRouter(t);
+  }, []);
+
+  const actions = useMemo<AppActions>(
+    () => ({
+      selectTab,
+      openSettings: () => setSettingsOpen(true),
+      openOnboarding: () => setOnboardingRequested(true),
+    }),
+    [selectTab],
+  );
+
+  const { needRefresh: [needRefresh, setNeedRefresh], updateServiceWorker } = useRegisterSW({ immediate: true });
+
+  return (
+    <AppContext.Provider value={actions}>
+      <IonApp>
+        <IonTabs
+          ref={tabsRef}
+          onIonTabsDidChange={(e) => {
+            const t = e.detail.tab as TabId;
+            setTab(t);
+            localStorage.setItem(TAB_KEY, t);
+          }}
+        >
+          <IonTab tab="heute">
+            <IonNav root={rootToday} />
+          </IonTab>
+          <IonTab tab="ernaehrung">
+            <IonNav root={rootNutrition} />
+          </IonTab>
+          <IonTab tab="training">
+            <IonNav root={rootTraining} />
+          </IonTab>
+          <IonTab tab="ski">
+            <IonNav root={rootSki} />
+          </IonTab>
+
+          <IonTabBar slot="bottom">
+            <IonTabButton tab="heute">
+              <IonIcon aria-hidden="true" icon={tab === 'heute' ? today : todayOutline} />
+              <IonLabel>Heute</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="ernaehrung">
+              <IonIcon aria-hidden="true" icon={tab === 'ernaehrung' ? restaurant : restaurantOutline} />
+              <IonLabel>Ernährung</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="training">
+              <IonIcon aria-hidden="true" icon={tab === 'training' ? barbell : barbellOutline} />
+              <IonLabel>Training</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="ski">
+              <IonIcon aria-hidden="true" icon={tab === 'ski' ? snow : snowOutline} />
+              <IonLabel>Ski</IonLabel>
+            </IonTabButton>
+          </IonTabBar>
+        </IonTabs>
+
+        <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        <OnboardingModal
+          isOpen={onboardingOpen}
+          onClose={() => {
+            setOnboardingRequested(false);
+            setOnboardingDismissed(true);
+          }}
+        />
+
+        {isPreview && <div className="gf-preview-badge">Vorschau mit Beispieldaten</div>}
+
+        <IonToast
+          isOpen={needRefresh}
+          message="Eine neue Version von Gipfelform ist da."
+          position="top"
+          buttons={[
+            { text: 'Neu laden', handler: () => void updateServiceWorker(true) },
+            { text: 'Später', role: 'cancel', handler: () => setNeedRefresh(false) },
+          ]}
+          onDidDismiss={() => setNeedRefresh(false)}
+        />
+      </IonApp>
+    </AppContext.Provider>
+  );
+}

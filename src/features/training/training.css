@@ -1,0 +1,43 @@
+ion-list.list-inset.gf-list {
+  margin: 0;
+  border-radius: var(--gf-radius-card);
+}
+ion-list.gf-list ion-label h3 {
+  font-size: var(--gf-body);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+ion-list.gf-list ion-label p {
+  font-size: var(--gf-subhead);
+  color: var(--gf-label-2);
+}
+
+.gf-badge-next {
+  margin-left: 8px;
+  vertical-align: 2px;
+  --background: color-mix(in srgb, var(--gf-training) 16%, var(--gf-surface));
+  --color: var(--gf-training-strong);
+  font-size: var(--gf-caption1);
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.gf-step {
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--gf-training) 16%, var(--gf-surface));
+  color: var(--gf-training-strong);
+  font-weight: 700;
+  font-size: var(--gf-subhead);
+  margin-inline-end: 12px;
+}
+
+.gf-superset {
+  color: var(--gf-training-strong) !important;
+  font-weight: 600;
+}

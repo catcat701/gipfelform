@@ -1,0 +1,154 @@
+/*
+ * Gipfelform – Design-Tokens.
+ *
+ * Farben je Modul (eine Farbe = ein Modul, nie etwas anderes):
+ *   Ski       blau   – Markierungen #257de0 / dunkel #338ced
+ *   Training  orange – Markierungen #f47230 / dunkel #e76624
+ *   Ernährung türkis – Markierungen #00b894 / dunkel #00a888
+ * Geprüft mit dem Dataviz-Validator (alle Paare, hell und dunkel):
+ * Farbsehschwäche ΔE ≥ 12,6, normales Sehen ΔE ≥ 19,4.
+ * Orange und Türkis liegen hell unter 3:1 zur Fläche – deshalb trägt jede
+ * farbige Markierung ein sichtbares Text-Label (Entlastungsregel).
+ *
+ * „-strong"-Varianten sind für Text, Icons in Schaltflächen und gefüllte
+ * Buttons mit weißer Schrift – alle ≥ 4,5:1:
+ *   hell:   Ski #1b64be (5,8:1) · Training #ad4410 (5,8:1) · Ernährung #00705c (6,1:1)
+ *   dunkel: Ski #519ced (5,9:1) · Training #f2834a (6,6:1) · Ernährung #1fc19e (7,4:1) auf #1c1c1e
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Flächen (an iOS-Systemfarben angelehnt, gruppierte Darstellung) */
+  --gf-page: #f2f2f7;
+  --gf-surface: #ffffff;
+  --gf-surface-2: #f2f2f7;
+  --gf-label: #000000;
+  --gf-label-2: #636366; /* 6,0:1 auf Weiß, 5,4:1 auf #f2f2f7 */
+  --gf-label-3: #8e8e93; /* nur für Deko, nie für nötige Infos */
+  --gf-separator: rgba(60, 60, 67, 0.18);
+  --gf-fill: rgba(120, 120, 128, 0.12);
+  --gf-fill-2: rgba(120, 120, 128, 0.2);
+
+  /* Module */
+  --gf-ski: #257de0;
+  --gf-ski-strong: #1b64be;
+  --gf-training: #f47230;
+  --gf-training-strong: #ad4410;
+  --gf-nutrition: #00b894;
+  --gf-nutrition-strong: #00705c;
+
+  /* Gefüllte Buttons: immer die hellen Strong-Töne mit weißer Schrift */
+  --gf-ski-button: #1b64be;
+  --gf-training-button: #ad4410;
+  --gf-nutrition-button: #00705c;
+
+  /* Status – nur mit Icon + Text, nie Farbe allein */
+  --gf-good: #006c10;
+  --gf-warning: #8a5a00;
+  --gf-critical: #c0282a;
+
+  /* Glas (nur Funktionsebene: Tab-Leiste, Leisten) */
+  --gf-glass-fill: rgba(249, 249, 251, 0.72);
+  --gf-glass-border: rgba(255, 255, 255, 0.65);
+  --gf-glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --gf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  /* Typografie: iOS-Textstile relativ zur Systemgröße (Dynamic Type).
+     1rem = Body (17 pt bei Standardgröße). */
+  --gf-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --gf-font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --gf-title1: 1.647rem; /* 28 */
+  --gf-title2: 1.294rem; /* 22 */
+  --gf-title3: 1.176rem; /* 20 */
+  --gf-headline: 1rem; /* 17 semibold */
+  --gf-body: 1rem; /* 17 */
+  --gf-callout: 0.941rem; /* 16 */
+  --gf-subhead: 0.882rem; /* 15 */
+  --gf-footnote: 0.765rem; /* 13 */
+  --gf-caption1: 0.706rem; /* 12 */
+  --gf-caption2: 0.647rem; /* 11 – Minimum */
+
+  --gf-radius-card: 22px;
+  --gf-radius-control: 12px;
+  --gf-space: 16px;
+  --gf-tabbar-height: 62px;
+  --gf-tabbar-offset: max(calc(env(safe-area-inset-bottom) - 12px), 10px);
+
+  /* Ionic-Grundfarben */
+  --ion-background-color: var(--gf-page);
+  --ion-text-color: var(--gf-label);
+  --ion-font-family: var(--gf-font);
+  --ion-color-primary: var(--gf-ski-strong);
+  --ion-color-primary-rgb: 27, 100, 190;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #18589f;
+  --ion-color-primary-tint: #3274c5;
+  --ion-item-background: var(--gf-surface);
+  --ion-card-background: var(--gf-surface);
+  --ion-toolbar-background: var(--gf-page);
+  --ion-border-color: var(--gf-separator);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gf-page: #000000;
+    --gf-surface: #1c1c1e;
+    --gf-surface-2: #2c2c2e;
+    --gf-label: #ffffff;
+    --gf-label-2: #98989f; /* 5,9:1 auf #1c1c1e */
+    --gf-label-3: #636366;
+    --gf-separator: rgba(84, 84, 88, 0.6);
+    --gf-fill: rgba(120, 120, 128, 0.24);
+    --gf-fill-2: rgba(120, 120, 128, 0.32);
+
+    --gf-ski: #338ced;
+    --gf-ski-strong: #519ced;
+    --gf-training: #e76624;
+    --gf-training-strong: #f2834a;
+    --gf-nutrition: #00a888;
+    --gf-nutrition-strong: #1fc19e;
+
+    --gf-good: #53c556;
+    --gf-warning: #fbb315;
+    --gf-critical: #ff6b6b;
+
+    --gf-glass-fill: rgba(30, 30, 32, 0.68);
+    --gf-glass-border: rgba(255, 255, 255, 0.12);
+    --gf-glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --gf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    --ion-color-primary: var(--gf-ski-strong);
+    --ion-color-primary-rgb: 81, 156, 237;
+    --ion-color-primary-contrast: #000000;
+    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-shade: #4789d1;
+    --ion-color-primary-tint: #62a6ef;
+  }
+}
+
+/* Mehr Kontrast: dunklere Sekundärtexte, deckende Flächen, sichtbare Kanten */
+@media (prefers-contrast: more) {
+  :root {
+    --gf-label-2: #3a3a3c;
+    --gf-separator: rgba(60, 60, 67, 0.5);
+    --gf-glass-fill: var(--gf-surface);
+    --gf-glass-border: rgba(0, 0, 0, 0.5);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --gf-label-2: #d1d1d6;
+    --gf-separator: rgba(235, 235, 245, 0.5);
+    --gf-glass-border: rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* Chromium/Vorschau: iOS setzt 1rem = 17 pt über -apple-system-body.
+   Ohne diese Unterstützung gleichen wir die Grundgröße an. */
+@supports not (font: -apple-system-body) {
+  html {
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,71 @@
+.gf-welcome h2 {
+  margin: 0;
+  font-size: var(--gf-title3);
+  font-weight: 700;
+}
+
+.gf-daytype {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  container-type: inline-size;
+}
+ion-list.list-inset.gf-daytype-select {
+  display: none;
+  margin: 0;
+  border-radius: var(--gf-radius-control);
+}
+@container (max-width: 17em) {
+  .gf-daytype ion-segment {
+    display: none;
+  }
+  ion-list.list-inset.gf-daytype-select {
+    display: block;
+  }
+}
+.gf-daytype ion-segment {
+  --background: var(--gf-fill);
+}
+.gf-daytype ion-segment-button {
+  min-height: 36px;
+  font-size: var(--gf-subhead);
+  --color: var(--gf-label);
+  --color-checked: var(--gf-label);
+}
+.gf-daytype-hint {
+  margin: 0 4px;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+.gf-link.gf-inline {
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: underline;
+  color: var(--gf-label);
+}
+
+.gf-next-title {
+  font-size: var(--gf-title2);
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.gf-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gf-done ion-icon {
+  color: var(--gf-good);
+  font-size: 1.4em;
+  flex: none;
+}
+
+.gf-footnote {
+  font-size: var(--gf-footnote);
+}
+
+.gf-flip {
+  transform: scaleY(-1);
+}
