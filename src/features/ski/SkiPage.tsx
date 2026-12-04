@@ -12,6 +12,10 @@ import { liveTracker, useLiveTracker } from './live/liveTracker';
 import { SkiDayPage } from './SkiDayPage';
 import { AreaPage } from './AreaPage';
 import { SkiHelpPage } from './SkiHelpPage';
+import { SkiSeasonPage } from './SkiSeasonPage';
+import { useForecasts, weatherText } from './weather';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getSetting } from '../../core/db';
 import { Card } from '../../ui/Card';
 import { Page } from '../../ui/Page';
 import { StatTile } from '../../ui/StatTile';
@@ -28,6 +32,8 @@ export function SkiPage() {
   const live = useLiveTracker();
   const now = useNow(1000, !!session);
   const fileRef = useRef<HTMLInputElement>(null);
+  const weatherOn = useLiveQuery(() => getSetting('ski.weather.enabled', true), []) ?? false;
+  const { data: forecast } = useForecasts(weatherOn);
   const [presentToast] = useIonToast();
 
   const start = async () => {
@@ -119,6 +125,15 @@ export function SkiPage() {
             )}
           </div>
         )}
+        {s.days > 0 && (
+          <IonList inset className="gf-plain-list" aria-label="Saison">
+            <IonNavLink routerDirection="forward" component={() => <SkiSeasonPage />}>
+              <IonItem button detail lines="none">
+                <IonLabel>Rekorde, Heatmap und Lieblingspisten</IonLabel>
+              </IonItem>
+            </IonNavLink>
+          </IonList>
+        )}
       </Card>
 
       {days.length > 0 && (
@@ -144,7 +159,7 @@ export function SkiPage() {
         </Card>
       )}
 
-      <Card mod="mod-ski" icon={mapOutline} title="Skigebiete">
+      <Card mod="mod-ski" icon={mapOutline} title="Skigebiete" meta={weatherOn && Object.keys(forecast).length ? 'Wetter: Open-Meteo' : undefined}>
         <IonList inset className="gf-plain-list" aria-label="Skigebiete">
           {SKI_AREAS.map((a) => (
             <IonNavLink key={a.id} routerDirection="forward" component={() => <AreaPage areaId={a.id} />}>
@@ -152,6 +167,7 @@ export function SkiPage() {
                 <IonLabel>
                   <h3>{a.name}</h3>
                   <p>{a.region}</p>
+                  {forecast[a.id]?.days[0] && <ForecastLine f={forecast[a.id]!.days[0]!} elevation={forecast[a.id]!.elevation} />}
                 </IonLabel>
               </IonItem>
             </IonNavLink>
@@ -159,5 +175,15 @@ export function SkiPage() {
         </IonList>
       </Card>
     </Page>
+  );
+}
+
+function ForecastLine({ f, elevation }: { f: { code: number; tMax: number; tMin: number; snowCm: number; windMax: number }; elevation: number }) {
+  return (
+    <p className="gf-forecast">
+      Heute auf {formatNumber(elevation)}{'\u00a0'}m: {weatherText(f.code)}, {formatNumber(f.tMin)} bis {formatNumber(f.tMax)}{'\u00a0'}°C
+      {f.snowCm >= 1 ? `, ${formatNumber(Math.round(f.snowCm))}\u00a0cm Neuschnee` : ''}
+      {f.windMax >= 40 ? `, Wind bis ${formatNumber(f.windMax)}\u00a0km/h` : ''}
+    </p>
   );
 }

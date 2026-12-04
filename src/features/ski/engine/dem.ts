@@ -47,4 +47,12 @@ export class Dem {
   contains(lon: number, lat: number): boolean {
     return this.at(lon, lat) !== undefined;
   }
+
+  /** Wie `at`, aber außerhalb des Modells der nächste Randwert (für Schummerung ohne harte Kanten). */
+  atClamped(lon: number, lat: number): number {
+    const { west, north, step, width, height } = this.meta;
+    const cl = Math.min(west + (width - 1) * step, Math.max(west, lon));
+    const ca = Math.max(north - (height - 1) * step, Math.min(north, lat));
+    return this.at(cl, ca) ?? 0;
+  }
 }

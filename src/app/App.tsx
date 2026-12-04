@@ -21,6 +21,7 @@ import { liveTracker, useLiveTracker } from '../features/ski/live/liveTracker';
 import { db } from '../core/db';
 import { useWakeLock } from '../core/device';
 import { formatMeters, plural } from '../core/format';
+import { skiSeasonOf } from '../core/dates';
 
 const TAB_KEY = 'gipfelform.lastTab';
 const TABS: TabId[] = ['heute', 'ernaehrung', 'training', 'ski'];
@@ -85,9 +86,16 @@ export function App() {
       setLiveOpen(false);
       selectTab('ski');
       const day = dates[0] ? await db.skiDays.where('date').equals(dates[0]).first() : undefined;
+      let records = '';
+      if (day) {
+        const { newRecordsOn } = await import('../features/ski/records');
+        const season = (await db.skiDays.toArray()).filter((d) => skiSeasonOf(d.date) === skiSeasonOf(day.date));
+        const r = newRecordsOn(day, season);
+        if (r.length) records = ` Neuer Saisonrekord: ${r.map((x) => `${x.def.label} ${x.def.format(x.value)}`).join(', ')}.`;
+      }
       void presentToast({
-        message: day ? `Skitag gespeichert: ${plural(day.runs, 'Abfahrt', 'Abfahrten')}, ${formatMeters(day.verticalDownM)} bergab.` : 'Aufzeichnung beendet.',
-        duration: 3500,
+        message: day ? `Skitag gespeichert: ${plural(day.runs, 'Abfahrt', 'Abfahrten')}, ${formatMeters(day.verticalDownM)} bergab.${records}` : 'Aufzeichnung beendet.',
+        duration: records ? 5000 : 3500,
         position: 'top',
       });
     },

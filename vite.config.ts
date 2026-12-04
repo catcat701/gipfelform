@@ -55,7 +55,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest,wasm,bin}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,json,webmanifest,wasm,bin}'],
         // Große Zusatzdateien (Texterkennung, Foto-Modell, Karten) erst bei der
         // ersten Nutzung laden und dann dauerhaft offline speichern.
         globIgnores: ['ocr/**', 'models/**', 'tiles/**'],

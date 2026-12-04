@@ -243,7 +243,7 @@
   gap: 14px 8px;
 }
 /* Große Schrift: zwei Spalten, damit Zahlen nicht abgeschnitten werden */
-@container (max-width: 22em) {
+@container (max-width: 17em) {
   .gf-ski-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -313,4 +313,66 @@
   font-size: var(--gf-caption1);
   color: var(--gf-label-2);
   margin: 4px 4px 0;
+}
+
+.gf-record-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--gf-radius-card);
+  background: color-mix(in srgb, var(--gf-ski) 14%, var(--gf-surface));
+  margin-bottom: 12px;
+}
+.gf-record-banner ion-icon {
+  font-size: 30px;
+  color: var(--gf-ski-strong);
+  flex: none;
+}
+.gf-record-banner div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gf-record-banner strong {
+  font-size: var(--gf-headline);
+}
+.gf-record-banner span {
+  font-size: var(--gf-subhead);
+  color: var(--gf-label-2);
+}
+.gf-check-done {
+  color: var(--gf-good);
+  font-size: 22px;
+}
+.gf-check-open {
+  color: var(--gf-label-3);
+  font-size: 22px;
+}
+.gf-progress {
+  margin: 4px 0 10px;
+}
+.gf-progress-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--gf-fill);
+  overflow: hidden;
+}
+.gf-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gf-ski);
+}
+.gf-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin-bottom: 4px;
+}
+
+.gf-forecast {
+  color: var(--gf-label) !important;
+  margin-top: 2px !important;
 }
