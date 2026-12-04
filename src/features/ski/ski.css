@@ -1,0 +1,316 @@
+/* ---------- Ski: Live-Aufzeichnung ---------- */
+
+.gf-button.big {
+  min-height: 60px; /* mit Handschuhen treffbar */
+  font-size: var(--gf-headline);
+  padding: 12px 20px;
+}
+.gf-button.danger {
+  background: var(--gf-critical);
+  color: #fff;
+}
+
+.gf-rec-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--gf-critical);
+  margin-right: 4px;
+  vertical-align: 0.08em;
+}
+
+.gf-live {
+  container-type: inline-size;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+}
+.gf-live-speed {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
+}
+.gf-live-speed-value {
+  font-family: var(--gf-font-rounded);
+  font-weight: 700;
+  font-size: clamp(5rem, 30vw, 9rem);
+  letter-spacing: -0.03em;
+  color: var(--gf-label);
+}
+.gf-live-speed-unit {
+  font-size: var(--gf-title3);
+  font-weight: 600;
+  color: var(--gf-label-2);
+  margin-top: 6px;
+}
+.gf-live-status {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--gf-fill);
+  font-size: var(--gf-headline);
+  font-weight: 600;
+  max-width: 100%;
+  text-align: center;
+}
+.gf-live-status ion-icon {
+  font-size: 1.3em;
+  flex: none;
+}
+.gf-live-status.act-lift {
+  background: color-mix(in srgb, var(--gf-ski) 18%, var(--gf-surface));
+  color: var(--gf-ski-strong);
+}
+.gf-live-status.act-downhill {
+  background: var(--gf-ski-button);
+  color: #fff;
+}
+.gf-live-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+@container (max-width: 20em) {
+  .gf-live-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.gf-live-tile {
+  background: var(--gf-surface);
+  border-radius: var(--gf-radius-control);
+  padding: 10px 12px;
+  min-width: 0;
+}
+.gf-live-tile dt {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+.gf-live-tile dd {
+  margin: 2px 0 0;
+  font-family: var(--gf-font-rounded);
+  font-size: var(--gf-title3);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.gf-live-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+}
+.gf-live-actions .gf-button {
+  width: 100%;
+}
+.gf-live-hint,
+.gf-live-note {
+  margin: 0;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  text-align: center;
+}
+.gf-live-note {
+  background: color-mix(in srgb, var(--gf-warning) 12%, var(--gf-surface));
+  color: var(--gf-label);
+  border-radius: var(--gf-radius-control);
+  padding: 8px 12px;
+  text-align: left;
+}
+.gf-live-wait,
+.gf-live-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 8px 16px;
+  text-align: center;
+  color: var(--gf-label-2);
+}
+.gf-live-error ion-icon {
+  font-size: 44px;
+  color: var(--gf-critical);
+}
+
+/* Taschenmodus: tiefschwarz, nur gedämpfte Zahlen */
+.gf-pocket {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: #000;
+  color: #4a4a4f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.gf-pocket-time {
+  font-family: var(--gf-font-rounded);
+  font-size: 3.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+.gf-pocket-stats,
+.gf-pocket-hint {
+  margin: 0;
+  font-size: var(--gf-subhead);
+}
+.gf-pocket-hold {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 0;
+  background: #0c0c0e;
+  color: #5a5a60;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gf-pocket-hold svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.gf-pocket-hold circle {
+  fill: none;
+  stroke-width: 5;
+}
+.gf-pocket-hold .track {
+  stroke: #1c1c1e;
+}
+.gf-pocket-hold .fill {
+  stroke: #6e6e73;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  stroke-linecap: round;
+}
+.gf-pocket-hold.holding .fill {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--hold) linear;
+}
+.gf-pocket-hold.reduced.holding .fill {
+  transition: none;
+  stroke-dashoffset: 50;
+}
+
+/* ---------- Ski: Übersicht ---------- */
+
+.gf-live-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gf-live-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+.gf-live-banner strong {
+  display: block;
+  font-size: var(--gf-headline);
+}
+.gf-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Skitag */
+.gf-ski-kpis-wrap {
+  container-type: inline-size;
+}
+.gf-ski-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+/* Große Schrift: zwei Spalten, damit Zahlen nicht abgeschnitten werden */
+@container (max-width: 22em) {
+  .gf-ski-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.gf-diff {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 0.02em;
+  flex: none;
+}
+/* Pistenfarben nach Konvention (Blau/Rot/Schwarz); Form zusätzlich zur Farbe */
+.gf-diff.d-novice,
+.gf-diff.d-easy {
+  background: #1f6fd1;
+}
+.gf-diff.d-intermediate {
+  background: #d1242f;
+  border-radius: 2px;
+}
+.gf-diff.d-advanced,
+.gf-diff.d-expert {
+  background: #1c1c1e;
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.85);
+}
+.gf-diff.d-freeride {
+  background: transparent;
+  border: 2px dashed #e08a00;
+}
+@media (prefers-color-scheme: dark) {
+  .gf-diff.d-advanced,
+  .gf-diff.d-expert {
+    background: #f2f2f7;
+  }
+}
+.gf-run-meta {
+  font-variant-numeric: tabular-nums;
+}
+.gf-gap-note {
+  font-size: var(--gf-footnote);
+  background: color-mix(in srgb, var(--gf-warning) 12%, var(--gf-surface));
+  border-radius: var(--gf-radius-control);
+  padding: 8px 12px;
+  margin: 0;
+}
+
+.gf-steps {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gf-steps li::marker {
+  color: var(--gf-ski-strong);
+  font-weight: 700;
+}
+.gf-area-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: 8px;
+}
+.gf-attrib {
+  font-size: var(--gf-caption1);
+  color: var(--gf-label-2);
+  margin: 4px 4px 0;
+}

@@ -87,8 +87,20 @@ export interface SkiTrack {
   id?: number;
   date: DayKey;
   source: 'live' | 'gpx' | 'native';
+  /** Laufende Live-Aufzeichnung: Punkte liegen stückweise in skiPoints. */
+  status?: 'recording' | 'done';
+  startedAt?: number;
+  /** Dateiname beim GPX-Import. */
+  name?: string;
   points: TrackPoint[];
   sample?: 1;
+}
+
+/** Stück einer laufenden Live-Aufzeichnung (alle paar Sekunden gespeichert). */
+export interface SkiPointChunk {
+  id?: number;
+  trackId: number;
+  points: TrackPoint[];
 }
 
 export interface Measurement {
@@ -166,6 +178,7 @@ export class GipfelformDB extends Dexie {
   workouts!: EntityTable<Workout, 'id'>;
   skiDays!: EntityTable<SkiDay, 'id'>;
   skiTracks!: EntityTable<SkiTrack, 'id'>;
+  skiPoints!: EntityTable<SkiPointChunk, 'id'>;
   dayTypes!: EntityTable<DayTypeOverride, 'date'>;
   settings!: EntityTable<Setting, 'key'>;
   measurements!: EntityTable<Measurement, 'id'>;
@@ -195,6 +208,11 @@ export class GipfelformDB extends Dexie {
       productCache: 'barcode',
       foodStats: 'foodKey, lastUsed, count',
       photoMemory: '++id, foodKey',
+    });
+    // Live-Aufzeichnung in Stücken, damit nichts verloren geht, wenn iOS die App beendet
+    this.version(2).stores({
+      skiTracks: '++id, date, status, sample',
+      skiPoints: '++id, trackId',
     });
   }
 }

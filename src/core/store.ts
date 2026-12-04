@@ -201,9 +201,11 @@ export function useHasSampleData(): boolean | undefined {
   return useLiveQuery(async () => (await db.weights.where('sample').equals(1).count()) > 0, []);
 }
 
+const SAMPLE_TABLES = () => [db.weights, db.water, db.foodEntries, db.workouts, db.skiDays, db.skiTracks];
+
 export async function loadSampleData(today: DayKey = todayKey()): Promise<void> {
   const data = generateSampleData(today);
-  await db.transaction('rw', [db.weights, db.water, db.foodEntries, db.workouts, db.skiDays], async () => {
+  await db.transaction('rw', SAMPLE_TABLES(), async () => {
     await clearSampleDataInTx();
     await db.weights.bulkAdd(data.weights);
     await db.water.bulkAdd(data.water);
@@ -211,6 +213,9 @@ export async function loadSampleData(today: DayKey = todayKey()): Promise<void> 
     await db.workouts.bulkAdd(data.workouts);
     await db.skiDays.bulkAdd(data.skiDays);
   });
+  // Skitage mit simulierter Aufzeichnung auf echten Liften und Pisten (wenn die Skidaten ladbar sind)
+  const { addSampleSkiDays } = await import('../dev/sampleSki');
+  await addSampleSkiDays(data.skiPlan);
 }
 
 async function clearSampleDataInTx(): Promise<void> {
@@ -220,11 +225,12 @@ async function clearSampleDataInTx(): Promise<void> {
     db.foodEntries.where('sample').equals(1).delete(),
     db.workouts.where('sample').equals(1).delete(),
     db.skiDays.where('sample').equals(1).delete(),
+    db.skiTracks.where('sample').equals(1).delete(),
   ]);
 }
 
 export async function clearSampleData(): Promise<void> {
-  await db.transaction('rw', [db.weights, db.water, db.foodEntries, db.workouts, db.skiDays], clearSampleDataInTx);
+  await db.transaction('rw', SAMPLE_TABLES(), clearSampleDataInTx);
 }
 
 // ---------- Übersichten über mehrere Tage ----------

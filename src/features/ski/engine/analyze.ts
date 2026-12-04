@@ -46,6 +46,8 @@ export const TUNING = {
   queueMaxSec: 20 * 60,
   minRunDropM: 30,
   minRunDistM: 200,
+  /** Darüber ist ein Tempo-Wert ein Messfehler (Rekordniveau für Freizeitfahrer). */
+  maxPlausibleMs: 36,
 };
 
 interface Clean {
@@ -633,7 +635,7 @@ export function analyzeTrack(points: readonly TrackPoint[], data?: SkiData): Tra
             const dev3 = Math.hypot(Math.min(d0, d1), W.w[i]!);
             if (dev3 <= sustained * 1.3 + 1.5) sustained = Math.max(sustained, dev3);
           }
-          if (sustained > vmax) {
+          if (sustained > vmax && sustained <= TUNING.maxPlausibleMs) {
             vmax = sustained;
             vmaxIdx = W.v[i]! >= W.v[i + 1]! ? i : i + 1;
           }
@@ -794,4 +796,29 @@ export function analyzeTrack(points: readonly TrackPoint[], data?: SkiData): Tra
     summary,
     ...(areaId ? { areaId } : {}),
   };
+}
+
+/**
+ * Für die Live-Anzeige: Sitzt man gerade in einem Lift? Prüft die letzten
+ * ~45 s auf gleichmäßigen Fortschritt entlang einer Liftlinie – schon bevor
+ * die Fahrt zur Hälfte geschafft ist (die Tagesauswertung wartet darauf).
+ */
+export function currentLift(points: readonly TrackPoint[], data: SkiData): LiftGeom | undefined {
+  const last = points.at(-1);
+  if (!last) return undefined;
+  const recent = points.filter((p) => p.t >= last.t - 45_000);
+  if (recent.length < 8 || (last.t - recent[0]!.t) / 1000 < 25) return undefined;
+  const xy = recent.map((p) => data.proj.toXY(p.lon, p.lat));
+  let best: { g: LiftGeom; d: number } | undefined;
+  for (const g of data.liftGeoms) {
+    const pr = xy.map((p) => projectOnLine(p, g.xy, g.cum));
+    const meanD = pr.reduce((s, p) => s + p.dist, 0) / pr.length;
+    if (meanD > 40) continue;
+    const ds = median(pr.slice(-3).map((p) => p.along)) - median(pr.slice(0, 3).map((p) => p.along));
+    const T = (last.t - recent[0]!.t) / 1000;
+    const v = ds / T;
+    if (ds < 25 || v < 0.3 * g.lift.speed || v > 2.2 * g.lift.speed) continue;
+    if (!best || meanD < best.d) best = { g, d: meanD };
+  }
+  return best?.g;
 }

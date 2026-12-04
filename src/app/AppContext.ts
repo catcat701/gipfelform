@@ -11,6 +11,8 @@ export interface AppActions {
   openWorkout: () => void;
   /** Lebensmittel erfassen (Suche, Foto, Barcode, Etikett, Text). */
   openAddFood: (date: string, meal: string, mode?: 'suche' | 'text' | 'scan' | 'etikett' | 'foto') => void;
+  /** Live-Ansicht der Ski-Aufzeichnung öffnen. */
+  openLive: () => void;
 }
 
 export const AppContext = createContext<AppActions>({
@@ -20,6 +22,7 @@ export const AppContext = createContext<AppActions>({
   startWorkout: async () => undefined,
   openWorkout: () => undefined,
   openAddFood: () => undefined,
+  openLive: () => undefined,
 });
 
 export const useApp = () => useContext(AppContext);

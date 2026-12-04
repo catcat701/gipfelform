@@ -52,7 +52,10 @@ export interface SampleData {
   water: WaterEntry[];
   foodEntries: FoodEntry[];
   workouts: Workout[];
+  /** Zusammenfassungen als Rückfall, falls die Skidaten (noch) nicht geladen werden können. */
   skiDays: SkiDay[];
+  /** Skitage, die mit echten Lift-/Pistenlinien simuliert werden (siehe sampleSki.ts). */
+  skiPlan: { date: DayKey; areaId: string; seed: number; start: number; end: number }[];
 }
 
 const MEALS = {
@@ -106,7 +109,7 @@ const atTime = (date: DayKey, h: number, m = 0) => {
 export function generateSampleData(today: DayKey, seed = 7): SampleData {
   const rnd = seededRandom(seed);
   const start = addDays(today, -41);
-  const data: SampleData = { weights: [], water: [], foodEntries: [], workouts: [], skiDays: [] };
+  const data: SampleData = { weights: [], water: [], foodEntries: [], workouts: [], skiDays: [], skiPlan: [] };
 
   // Gewicht: langsamer Aufbau, ca. +0,18 kg pro Woche, mit Tagesschwankung
   for (let i = 0; i <= 41; i++) {
@@ -154,7 +157,9 @@ export function generateSampleData(today: DayKey, seed = 7): SampleData {
   const lastSunday = addDays(today, -(fromDayKey(today).getDay() || 7));
   const skiDates = [addDays(lastSunday, -1), lastSunday].filter((d) => daysBetween(start, d) >= 0);
   skiDates.forEach((date, i) => {
-    data.skiDays.push(sampleSkiDay(date, i === 0 ? 'fellhorn-kanzelwand' : 'nebelhorn', i));
+    const areaId = i === 0 ? 'fellhorn-kanzelwand' : 'nebelhorn';
+    data.skiDays.push(sampleSkiDay(date, areaId, i));
+    data.skiPlan.push({ date, areaId, seed: 21 + i, start: atTime(date, 9, 10 + i * 15), end: atTime(date, 15, 15) });
   });
 
   // Essen und Wasser

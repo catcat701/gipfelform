@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { IonApp, IonIcon, IonLabel, IonNav, IonTab, IonTabBar, IonTabButton, IonTabs, IonToast } from '@ionic/react';
+import { IonApp, IonIcon, IonLabel, IonNav, IonTab, IonTabBar, IonTabButton, IonTabs, IonToast, useIonToast } from '@ionic/react';
 import { barbell, barbellOutline, restaurant, restaurantOutline, snow, snowOutline, today, todayOutline } from 'ionicons/icons';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
@@ -16,6 +16,11 @@ import { WorkoutModal } from '../features/training/WorkoutModal';
 import { AddFoodModal, type AddMode } from '../features/nutrition/AddFoodModal';
 import { DEFAULT_MEAL_SLOTS } from '../core/store';
 import { startWorkout as startWorkoutInDb, useActiveWorkout } from '../features/training/trainingStore';
+import { LiveModal } from '../features/ski/live/LiveModal';
+import { liveTracker, useLiveTracker } from '../features/ski/live/liveTracker';
+import { db } from '../core/db';
+import { useWakeLock } from '../core/device';
+import { formatMeters, plural } from '../core/format';
 
 const TAB_KEY = 'gipfelform.lastTab';
 const TABS: TabId[] = ['heute', 'ernaehrung', 'training', 'ski'];
@@ -39,6 +44,11 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [workoutOpen, setWorkoutOpen] = useState(false);
   const [addFood, setAddFood] = useState<{ date: string; meal: string; mode: AddMode } | null>(null);
+  const [liveOpen, setLiveOpen] = useState(false);
+  const live = useLiveTracker();
+  const [presentToast] = useIonToast();
+  // Während der Ski-Aufzeichnung bleibt der Bildschirm an (sonst pausiert Safari das GPS)
+  useWakeLock(live.status === 'tracking' || live.status === 'starting');
   const activeWorkout = useActiveWorkout();
   const [onboardingRequested, setOnboardingRequested] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
@@ -58,6 +68,32 @@ export function App() {
     tabsRef.current?.selectTabWithoutRouter(t);
   }, []);
 
+  // Nicht beendete Ski-Aufzeichnung (iOS hat die App beendet): fortsetzen oder abschließen
+  useEffect(() => {
+    void liveTracker.recover().then((r) => {
+      if (r === 'resumed') {
+        setLiveOpen(true);
+        void presentToast({ message: 'Ski-Aufzeichnung wird fortgesetzt.', duration: 2500, position: 'top' });
+      } else if (r === 'finished') {
+        void presentToast({ message: 'Die letzte Ski-Aufzeichnung wurde beendet und ausgewertet.', duration: 3000, position: 'top' });
+      }
+    });
+  }, [presentToast]);
+
+  const onLiveFinished = useCallback(
+    async (dates: string[]) => {
+      setLiveOpen(false);
+      selectTab('ski');
+      const day = dates[0] ? await db.skiDays.where('date').equals(dates[0]).first() : undefined;
+      void presentToast({
+        message: day ? `Skitag gespeichert: ${plural(day.runs, 'Abfahrt', 'Abfahrten')}, ${formatMeters(day.verticalDownM)} bergab.` : 'Aufzeichnung beendet.',
+        duration: 3500,
+        position: 'top',
+      });
+    },
+    [presentToast, selectTab],
+  );
+
   const actions = useMemo<AppActions>(
     () => ({
       selectTab,
@@ -69,6 +105,7 @@ export function App() {
       },
       openWorkout: () => setWorkoutOpen(true),
       openAddFood: (date: string, meal: string, mode: AddMode = 'suche') => setAddFood({ date, meal, mode }),
+      openLive: () => setLiveOpen(true),
     }),
     [selectTab],
   );
@@ -132,6 +169,7 @@ export function App() {
             onClose={() => setAddFood(null)}
           />
         )}
+        <LiveModal isOpen={liveOpen} onClose={() => setLiveOpen(false)} onFinished={(d) => void onLiveFinished(d)} />
         <OnboardingModal
           isOpen={onboardingOpen}
           onClose={() => {
