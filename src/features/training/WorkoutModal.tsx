@@ -16,7 +16,7 @@ import { addCircleOutline, checkmark, ellipsisHorizontal, pause as pauseIcon, pl
 import { clock, prefersReducedMotion, useNow } from '../../core/hooks';
 import { beep, haptic, unlockAudio, useWakeLock } from '../../core/device';
 import { native } from '../../core/native';
-import { formatNumber, formatKg } from '../../core/format';
+import { formatNumber, formatKg, withUnit } from '../../core/format';
 import { parseDecimal } from '../body/useWeightPrompt';
 import { getExercise, type Exercise } from './library';
 import { epley1RM } from './progression';
@@ -225,7 +225,7 @@ export function WorkoutModal({ workout, isOpen, onClose }: Props) {
           {w.exercises.map((ex, exIdx) => {
             const e = exOf(ex.exerciseId);
             const history = ctx.history(ex.exerciseId);
-            const last = lastTimeText(history, (kg) => formatKg(kg, kg % 1 ? 2 : 0));
+            const last = lastTimeText(history, (kg) => withUnit(formatNumber(kg, { maxDecimals: 2 }), 'kg'));
             const isCurrent = open?.exIdx === exIdx;
             return (
               <section

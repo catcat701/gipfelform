@@ -5,7 +5,7 @@
  * gespeichert und ist offline weiter sichtbar (mit Zeitstempel).
  */
 import { useEffect, useState } from 'react';
-import { getSetting, setSetting } from '../../core/db';
+import { getSetting, isPreview, setSetting } from '../../core/db';
 
 export interface DayForecast {
   date: string;
@@ -101,7 +101,8 @@ export function useForecasts(enabled: boolean): { data: Record<string, AreaForec
   const [data, setData] = useState<Record<string, AreaForecast>>({});
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    if (!enabled) return;
+    // In der Vorschau (Screenshots, Tests) keine echten Anfragen an den Wetterdienst
+    if (!enabled || isPreview) return;
     let cancelled = false;
     void loadForecasts(tick > 0).then((d) => {
       if (!cancelled) setData(d);
