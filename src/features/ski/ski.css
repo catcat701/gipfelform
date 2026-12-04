@@ -78,14 +78,10 @@
 }
 .gf-live-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* drei Spalten normal, eine Spalte bei sehr großer Schrift */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.4em), 1fr));
   gap: 8px;
   margin: 0;
-}
-@container (max-width: 20em) {
-  .gf-live-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .gf-live-tile {
   background: var(--gf-surface);
@@ -97,16 +93,18 @@
   font-size: var(--gf-footnote);
   color: var(--gf-label-2);
 }
+.gf-live-tile dt {
+  hyphens: auto;
+}
 .gf-live-tile dd {
   margin: 2px 0 0;
   font-family: var(--gf-font-rounded);
   font-size: var(--gf-title3);
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 .gf-live-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
   gap: 10px;
   margin-top: auto;
 }
@@ -148,7 +146,8 @@
   inset: 0;
   z-index: 100000;
   background: #000;
-  color: #4a4a4f;
+  /* gedämpft, aber lesbar: 6,4:1 auf Schwarz */
+  color: #8e8e93;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -164,6 +163,7 @@
   font-size: 3.5rem;
   font-weight: 600;
   margin: 0;
+  color: #6e6e73; /* große Schrift: 4,1:1 */
 }
 .gf-pocket-stats,
 .gf-pocket-hint {
@@ -177,7 +177,7 @@
   border-radius: 50%;
   border: 0;
   background: #0c0c0e;
-  color: #5a5a60;
+  color: #8e8e93;
   font-size: 40px;
   display: flex;
   align-items: center;
@@ -196,7 +196,7 @@
   stroke: #1c1c1e;
 }
 .gf-pocket-hold .fill {
-  stroke: #6e6e73;
+  stroke: #8e8e93;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   stroke-linecap: round;

@@ -32,7 +32,9 @@ export function Page({ title, subtitle, actions, backText, children }: PageProps
       <IonContent fullscreen>
         <IonHeader collapse="condense">
           <IonToolbar>
-            <IonTitle size="large">{title}</IonTitle>
+            <IonTitle size="large" className={title.length > 16 ? 'gf-title-long' : undefined}>
+              {title}
+            </IonTitle>
           </IonToolbar>
         </IonHeader>
         <div className="gf-page-inner">

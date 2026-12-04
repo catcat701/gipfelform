@@ -33,6 +33,50 @@ const shots = [
   { name: 'training', hash: '#vorschau/training' },
   { name: 'training-tag', hash: '#vorschau/training', action: async (p) => p.locator('ion-item', { hasText: 'Kniebeuge · Hüfte' }).first().click() },
   { name: 'ski', hash: '#vorschau/ski' },
+  { name: 'ski-tag', hash: '#vorschau/ski', wait: 4500, action: async (p) => p.locator('ion-item', { hasText: 'Fellhorn/Kanzelwand' }).first().click() },
+  {
+    name: 'ski-wiedergabe',
+    hash: '#vorschau/ski',
+    wait: 5000,
+    action: async (p) => {
+      await p.locator('ion-item', { hasText: 'Fellhorn/Kanzelwand' }).first().click();
+      await p.waitForTimeout(4000);
+      await p.getByRole('button', { name: 'Wiedergabe' }).click();
+      await p.waitForTimeout(3000);
+      await p.locator('.gf-replay-range').fill(String(Number(await p.locator('.gf-replay-range').getAttribute('min')) + 3 * 3600_000));
+    },
+  },
+  {
+    name: 'ski-live',
+    hash: '#vorschau/ski',
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Aufzeichnung starten' }).click();
+      await p.waitForTimeout(1200);
+      // Abfahrt auf einer echten Piste simulieren (nur Vorschau)
+      await p.evaluate(async () => {
+        const data = await (await fetch('data/ski/oberstdorf.json')).json();
+        const lift = data.lifts.find((l) => l.name === 'Kanzelwandbahn');
+        const piste = data.pistes.find((x) => x.name === 'Walsergund-Piste') ?? data.pistes[0];
+        const pts = [];
+        let t = Date.now() + 1000;
+        const along = (coords, n, speed) => {
+          for (let i = 0; i < n; i++) {
+            const f = i / n;
+            const k = Math.min(coords.length - 2, Math.floor(f * (coords.length - 1)));
+            const r = f * (coords.length - 1) - k;
+            const [a, b] = [coords[k], coords[k + 1]];
+            pts.push({ t, lat: a[1] + (b[1] - a[1]) * r, lon: a[0] + (b[0] - a[0]) * r, acc: 5, speed });
+            t += 1000;
+          }
+        };
+        along(lift.coords, 420, 4.4);
+        along(piste.coords, 240, 13.5);
+        window.__gfLiveFeed(pts);
+      });
+    },
+  },
+  { name: 'ski-saison', hash: '#vorschau/ski', wait: 4500, action: async (p) => p.locator('ion-item', { hasText: 'Rekorde, Heatmap' }).click() },
+  { name: 'statistik', hash: '#vorschau/ernaehrung', wait: 3000, action: async (p) => p.getByRole('button', { name: 'Statistik' }).click() },
   { name: 'einstellungen', hash: '#vorschau/heute', action: async (p) => p.getByRole('button', { name: 'Profil und Einstellungen' }).first().click() },
   { name: 'einrichtung', hash: '#vorschau-leer/heute' },
   { name: 'einrichtung-ziele', hash: '#vorschau-leer/heute', action: async (p) => {
@@ -48,7 +92,8 @@ const shots = [
 ];
 
 await mkdir(args.out, { recursive: true });
-const browser = await chromium.launch();
+// WebGL für die Karte (Software-Rendering in Headless-Chromium)
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const scheme of ['light', 'dark']) {
   for (const s of shots.filter((x) => !args.only || args.only.split(',').includes(x.name))) {
     const context = await browser.newContext({
@@ -59,6 +104,8 @@ for (const scheme of ['light', 'dark']) {
       colorScheme: scheme,
       locale: 'de-DE',
       timezoneId: 'Europe/Berlin',
+      permissions: ['geolocation'],
+      geolocation: { latitude: 47.3558, longitude: 10.1849, accuracy: 5 },
     });
     const page = await context.newPage();
     const errors = [];
@@ -69,7 +116,7 @@ for (const scheme of ['light', 'dark']) {
     await page.waitForTimeout(1200);
     if (s.action) {
       await s.action(page);
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(s.wait ?? 900);
     }
     const file = `${args.out}/${s.name}-${scheme}.png`;
     await page.screenshot({ path: file });

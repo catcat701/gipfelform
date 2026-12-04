@@ -75,8 +75,14 @@ export function MealsSettingsPage() {
               >
                 <IonIcon slot="icon-only" icon={removeCircle} />
               </IonButton>
-              <IonLabel onClick={() => void ask('Mahlzeit umbenennen', s, (name) => void saveSlots(slots.map((x, k) => (k === i ? name : x))))}>
-                {s}
+              <IonLabel>
+                <button
+                  className="gf-text-button"
+                  onClick={() => void ask('Mahlzeit umbenennen', s, (name) => void saveSlots(slots.map((x, k) => (k === i ? name : x))))}
+                  aria-label={`${s} umbenennen`}
+                >
+                  {s}
+                </button>
               </IonLabel>
               <IonReorder slot="end" />
             </IonItem>

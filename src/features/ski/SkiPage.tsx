@@ -4,8 +4,8 @@ import { cloudUploadOutline, helpCircleOutline, mapOutline, radioButtonOn, snow,
 
 import { useApp } from '../../app/AppContext';
 import { skiSeasonOf, todayKey } from '../../core/dates';
-import { clock, useNow } from '../../core/hooks';
-import { formatKm, formatKmh, formatMeters, formatNumber, formatShortDate, formatWeekdayShort, plural } from '../../core/format';
+import { useNow } from '../../core/hooks';
+import { formatDuration, formatKm, formatKmh, formatMeters, formatNumber, formatShortDate, formatWeekdayShort, plural } from '../../core/format';
 import { SKI_AREAS, areaName, seasonSummary } from './areas';
 import { importGpxFiles, useLiveSession, useSkiDays } from './skiStore';
 import { liveTracker, useLiveTracker } from './live/liveTracker';
@@ -30,7 +30,7 @@ export function SkiPage() {
   const s = seasonSummary(days);
   const session = useLiveSession();
   const live = useLiveTracker();
-  const now = useNow(1000, !!session);
+  const now = useNow(30_000, !!session);
   const fileRef = useRef<HTMLInputElement>(null);
   const weatherOn = useLiveQuery(() => getSetting('ski.weather.enabled', true), []) ?? false;
   const { data: forecast } = useForecasts(weatherOn);
@@ -63,7 +63,7 @@ export function SkiPage() {
           <div className="gf-live-banner">
             <div>
               <strong>
-                <span className="gf-rec-dot" aria-hidden="true" /> Aufzeichnung läuft · {clock(now - session.startedAt)}
+                <span className="gf-rec-dot" aria-hidden="true" /> Aufzeichnung läuft · {formatDuration(Math.max(0, now - session.startedAt) / 60_000)}
               </strong>
               <span className="gf-secondary">
                 {plural(live.summary?.runs ?? 0, 'Abfahrt', 'Abfahrten')} · {formatMeters(live.summary?.verticalDownM ?? 0)}
@@ -79,10 +79,10 @@ export function SkiPage() {
               Starte an der ersten Bahn. Lifte, Abfahrten und Pisten erkennt die App selbst – auch ohne Netz.
             </p>
             <div className="gf-button-row">
-              <button className="gf-button" onClick={() => void start()}>
+              <button className="gf-button big" onClick={() => void start()}>
                 Aufzeichnung starten
               </button>
-              <button className="gf-button secondary" onClick={() => fileRef.current?.click()}>
+              <button className="gf-button secondary big" onClick={() => fileRef.current?.click()}>
                 <IonIcon icon={cloudUploadOutline} aria-hidden="true" /> GPX importieren
               </button>
             </div>

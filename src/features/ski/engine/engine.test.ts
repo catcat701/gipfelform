@@ -119,6 +119,22 @@ describe('Skitag-Erkennung auf echten Lift- und Pistenlinien', () => {
     near(s.distanceKm, clean.distanceKm, 0.03);
   });
 
+  it('GPS-Sprung nach Neuempfang wird kein Höchsttempo', () => {
+    const opts = { areaId: 'nebelhorn', seed: 13, start: day(9), end: day(12) };
+    const { points } = simulateDay(data, opts);
+    const clean = analyzeTrack(points, data).summary;
+    // ab einem Punkt mitten am Tag liegt alles 400 m daneben (Mehrwegeempfang am Fels)
+    const k = Math.floor(points.length / 2);
+    const shifted = points.map((p, i) => {
+      if (i < k || i > k + 40) return p;
+      const [x, y] = data.proj.toXY(p.lon, p.lat);
+      const [lon, lat] = data.proj.toLonLat(x + 400, y);
+      return { ...p, lon, lat };
+    });
+    const s = analyzeTrack(shifted, data).summary;
+    expect(s.maxSpeedKmh).toBeLessThanOrEqual(clean.maxSpeedKmh * 1.08 + 2);
+  });
+
   it('Aufzeichnungslücke während einer Bergfahrt: Fahrt wird erschlossen', () => {
     const { points, truth } = simulateDay(data, { areaId: 'fellhorn-kanzelwand', seed: 6, start: day(9), end: day(13) });
     const full = analyzeTrack(points, data).summary;

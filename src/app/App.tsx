@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IonApp, IonIcon, IonLabel, IonNav, IonTab, IonTabBar, IonTabButton, IonTabs, IonToast, useIonToast } from '@ionic/react';
 import { barbell, barbellOutline, restaurant, restaurantOutline, snow, snowOutline, today, todayOutline } from 'ionicons/icons';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -10,18 +10,21 @@ import { TodayPage } from '../features/today/TodayPage';
 import { NutritionPage } from '../features/nutrition/NutritionPage';
 import { TrainingPage } from '../features/training/TrainingPage';
 import { SkiPage } from '../features/ski/SkiPage';
-import { SettingsModal } from '../features/settings/SettingsModal';
-import { OnboardingModal } from '../features/onboarding/OnboardingModal';
-import { WorkoutModal } from '../features/training/WorkoutModal';
-import { AddFoodModal, type AddMode } from '../features/nutrition/AddFoodModal';
+import type { AddMode } from '../features/nutrition/AddFoodModal';
 import { DEFAULT_MEAL_SLOTS } from '../core/store';
 import { startWorkout as startWorkoutInDb, useActiveWorkout } from '../features/training/trainingStore';
-import { LiveModal } from '../features/ski/live/LiveModal';
 import { liveTracker, useLiveTracker } from '../features/ski/live/liveTracker';
 import { db } from '../core/db';
 import { useWakeLock } from '../core/device';
 import { formatMeters, plural } from '../core/format';
 import { skiSeasonOf } from '../core/dates';
+
+// Große Dialoge erst laden, wenn sie gebraucht werden (schnellerer Start)
+const SettingsModal = lazy(() => import('../features/settings/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const OnboardingModal = lazy(() => import('../features/onboarding/OnboardingModal').then((m) => ({ default: m.OnboardingModal })));
+const WorkoutModal = lazy(() => import('../features/training/WorkoutModal').then((m) => ({ default: m.WorkoutModal })));
+const AddFoodModal = lazy(() => import('../features/nutrition/AddFoodModal').then((m) => ({ default: m.AddFoodModal })));
+const LiveModal = lazy(() => import('../features/ski/live/LiveModal').then((m) => ({ default: m.LiveModal })));
 
 const TAB_KEY = 'gipfelform.lastTab';
 const TABS: TabId[] = ['heute', 'ernaehrung', 'training', 'ski'];
@@ -43,6 +46,8 @@ export function App() {
   const tabsRef = useRef<IonTabs>(null);
   const [tab, setTab] = useState<TabId>(initialTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Einmal geöffnet, bleibt ein Dialog geladen (sonst fehlt die Schließen-Animation)
+  const [loaded, setLoaded] = useState({ settings: false, live: false, workout: false });
   const [workoutOpen, setWorkoutOpen] = useState(false);
   const [addFood, setAddFood] = useState<{ date: string; meal: string; mode: AddMode } | null>(null);
   const [liveOpen, setLiveOpen] = useState(false);
@@ -73,6 +78,7 @@ export function App() {
   useEffect(() => {
     void liveTracker.recover().then((r) => {
       if (r === 'resumed') {
+        setLoaded((l) => ({ ...l, live: true }));
         setLiveOpen(true);
         void presentToast({ message: 'Ski-Aufzeichnung wird fortgesetzt.', duration: 2500, position: 'top' });
       } else if (r === 'finished') {
@@ -105,15 +111,25 @@ export function App() {
   const actions = useMemo<AppActions>(
     () => ({
       selectTab,
-      openSettings: () => setSettingsOpen(true),
+      openSettings: () => {
+        setLoaded((l) => ({ ...l, settings: true }));
+        setSettingsOpen(true);
+      },
       openOnboarding: () => setOnboardingRequested(true),
       startWorkout: async (dayId: string) => {
         await startWorkoutInDb(dayId);
+        setLoaded((l) => ({ ...l, workout: true }));
         setWorkoutOpen(true);
       },
-      openWorkout: () => setWorkoutOpen(true),
+      openWorkout: () => {
+        setLoaded((l) => ({ ...l, workout: true }));
+        setWorkoutOpen(true);
+      },
       openAddFood: (date: string, meal: string, mode: AddMode = 'suche') => setAddFood({ date, meal, mode }),
-      openLive: () => setLiveOpen(true),
+      openLive: () => {
+        setLoaded((l) => ({ ...l, live: true }));
+        setLiveOpen(true);
+      },
     }),
     [selectTab],
   );
@@ -164,27 +180,33 @@ export function App() {
           </IonTabBar>
         </IonTabs>
 
-        <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
-        <WorkoutModal workout={activeWorkout} isOpen={workoutOpen && !!activeWorkout} onClose={() => setWorkoutOpen(false)} />
-        {addFood && (
-          <AddFoodModal
-            key={`${addFood.date}-${addFood.meal}-${addFood.mode}`}
-            isOpen
-            date={addFood.date}
-            meal={addFood.meal}
-            meals={profile?.mealSlots ?? DEFAULT_MEAL_SLOTS}
-            initialMode={addFood.mode}
-            onClose={() => setAddFood(null)}
-          />
-        )}
-        <LiveModal isOpen={liveOpen} onClose={() => setLiveOpen(false)} onFinished={(d) => void onLiveFinished(d)} />
-        <OnboardingModal
-          isOpen={onboardingOpen}
-          onClose={() => {
-            setOnboardingRequested(false);
-            setOnboardingDismissed(true);
-          }}
-        />
+        <Suspense fallback={null}>
+          {loaded.settings && <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />}
+          {(loaded.workout || (workoutOpen && !!activeWorkout)) && (
+            <WorkoutModal workout={activeWorkout} isOpen={workoutOpen && !!activeWorkout} onClose={() => setWorkoutOpen(false)} />
+          )}
+          {addFood && (
+            <AddFoodModal
+              key={`${addFood.date}-${addFood.meal}-${addFood.mode}`}
+              isOpen
+              date={addFood.date}
+              meal={addFood.meal}
+              meals={profile?.mealSlots ?? DEFAULT_MEAL_SLOTS}
+              initialMode={addFood.mode}
+              onClose={() => setAddFood(null)}
+            />
+          )}
+          {(loaded.live || liveOpen) && <LiveModal isOpen={liveOpen} onClose={() => setLiveOpen(false)} onFinished={(d) => void onLiveFinished(d)} />}
+          {(profile === null || onboardingRequested || onboardingDismissed) && (
+            <OnboardingModal
+              isOpen={onboardingOpen}
+              onClose={() => {
+                setOnboardingRequested(false);
+                setOnboardingDismissed(true);
+              }}
+            />
+          )}
+        </Suspense>
 
         {isPreview && <div className="gf-preview-badge">Vorschau mit Beispieldaten</div>}
 

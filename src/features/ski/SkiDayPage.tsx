@@ -164,6 +164,7 @@ export function SkiDayPage({ date }: { date: DayKey }) {
                 maxSpeedKmh={analysis.summary.maxSpeedKmh}
                 label={`Karte des Skitags: ${plural(runs.length, 'Abfahrt', 'Abfahrten')}, nach Tempo eingefärbt`}
               />
+              <button className="gf-map-tap" onClick={() => setReplay(true)} aria-label="Karte im Vollbild öffnen" />
               <button className="gf-button gf-map-open" onClick={() => setReplay(true)}>
                 Wiedergabe
               </button>

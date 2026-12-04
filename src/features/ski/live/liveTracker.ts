@@ -48,6 +48,8 @@ export interface LiveSnapshot {
 
 const FLUSH_EVERY_MS = 10_000;
 const ANALYZE_EVERY_MS = 15_000;
+/** Seltener auswerten, wenn niemand hinsieht (Taschenmodus, Ansicht zu). */
+const ANALYZE_LOW_POWER_MS = 60_000;
 
 class LiveController {
   private snap: LiveSnapshot = { status: 'idle', points: 0, speedKmh: 0 };
@@ -60,6 +62,15 @@ class LiveController {
   private lastFlush = 0;
   private lastAnalyze = 0;
   private flushing: Promise<void> = Promise.resolve();
+  private lowPower = false;
+
+  /** Weniger rechnen, solange die Zahlen nicht sichtbar sind. */
+  setLowPower(on: boolean) {
+    const wasLow = this.lowPower;
+    this.lowPower = on;
+    // Beim Zurückkommen sofort aktuelle Zahlen zeigen
+    if (wasLow && !on && this.active) this.analyze();
+  }
 
   subscribe = (l: () => void) => {
     this.listeners.add(l);
@@ -166,7 +177,7 @@ class LiveController {
     });
     const now = Date.now();
     if (now - this.lastFlush >= FLUSH_EVERY_MS || this.buffer.length >= 30) void this.flush();
-    if (now - this.lastAnalyze >= ANALYZE_EVERY_MS || gap > 60) this.analyze();
+    if (now - this.lastAnalyze >= (this.lowPower ? ANALYZE_LOW_POWER_MS : ANALYZE_EVERY_MS) || gap > 60) this.analyze();
   }
 
   /** Punkte von außen einspielen (Vorschau/Tests). */

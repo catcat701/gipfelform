@@ -29,8 +29,10 @@ interface LiveModalProps {
 /** Vollbild-Ansicht während der Aufzeichnung: große Zahlen, auch mit Handschuhen bedienbar. */
 export function LiveModal({ isOpen, onClose, onFinished }: LiveModalProps) {
   const live = useLiveTracker();
-  const now = useNow(1000, isOpen);
   const [pocket, setPocket] = useState(false);
+  // Im Taschenmodus nichts im Sekundentakt neu zeichnen (Akku)
+  const now = useNow(1000, isOpen && !pocket);
+  useEffect(() => liveTracker.setLowPower(pocket || !isOpen), [pocket, isOpen]);
   const [presentSheet] = useIonActionSheet();
   const [presentAlert] = useIonAlert();
   const s = live.summary;
@@ -100,9 +102,14 @@ export function LiveModal({ isOpen, onClose, onFinished }: LiveModalProps) {
             </div>
           ) : (
             <>
-              <p className="gf-live-speed" aria-label={`Tempo ${Math.round(live.speedKmh)} Kilometer pro Stunde`}>
-                <span className="gf-live-speed-value gf-num">{formatNumber(Math.round(live.speedKmh))}</span>
-                <span className="gf-live-speed-unit">km/h</span>
+              <p className="gf-live-speed">
+                <span className="gf-live-speed-value gf-num" aria-hidden="true">
+                  {formatNumber(Math.round(live.speedKmh))}
+                </span>
+                <span className="gf-live-speed-unit" aria-hidden="true">
+                  km/h
+                </span>
+                <span className="gf-visually-hidden">Tempo {Math.round(live.speedKmh)} Kilometer pro Stunde</span>
               </p>
               {act && (
                 <p className={`gf-live-status act-${live.activity}`} role="status">

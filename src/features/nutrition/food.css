@@ -459,7 +459,7 @@
 
 .gf-adaptive {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: 8px;
   margin: 0 0 6px;
 }

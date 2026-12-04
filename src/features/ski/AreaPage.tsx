@@ -71,7 +71,7 @@ export function AreaPage({ areaId }: { areaId: string }) {
           </Card>
           <Card mod="mod-ski" icon={mapOutline} title="Karte">
             <div className="gf-map-card">
-              <SkiMapView data={data} areaId={areaId} done={done} interactive label={`Karte ${area?.name ?? ''}: Pisten und Lifte, gefahrene Pisten kräftig`} />
+              <SkiMapView data={data} areaId={areaId} done={done} interactive embedded label={`Karte ${area?.name ?? ''}: Pisten und Lifte, gefahrene Pisten kräftig`} />
             </div>
             <p className="gf-secondary gf-footnote">Kräftig: diese Saison gefahren · blass: noch offen.</p>
             <MapAttribution />

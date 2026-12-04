@@ -142,7 +142,7 @@
   font-size: var(--gf-footnote);
   font-weight: 600;
   min-width: 52px;
-  min-height: 36px;
+  min-height: 44px;
 }
 .gf-replay-range {
   width: 100%;
@@ -166,4 +166,13 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+.gf-map-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }

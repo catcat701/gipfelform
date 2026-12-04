@@ -154,13 +154,15 @@ function prepare(points: readonly TrackPoint[], data: SkiData | undefined): Work
   const n = c.t.length;
   if (n < 2) return null;
 
-  // Lücken: lange ohne Punkt und dabei weit bewegt
+  // Lücken: lange ohne Punkt und dabei weit bewegt – oder ein Sprung, den das
+  // GPS nach Neuempfang macht (sonst würde die Glättung daraus ein Höchsttempo machen)
   const pieces: Piece[] = [];
   let start = 0;
   for (let i = 1; i < n; i++) {
     const dt = c.t[i]! - c.t[i - 1]!;
     const d = Math.hypot(c.x[i]! - c.x[i - 1]!, c.y[i]! - c.y[i - 1]!);
-    if (dt > TUNING.gapSec && d > 60) {
+    const jump = d - Math.sqrt(c.r[i]!) - Math.sqrt(c.r[i - 1]!) > TUNING.maxSpeedMs * Math.max(dt, 1);
+    if ((dt > TUNING.gapSec && d > 60) || jump) {
       pieces.push({ from: start, to: i - 1 });
       start = i;
     }
@@ -634,6 +636,8 @@ export function analyzeTrack(points: readonly TrackPoint[], data?: SkiData): Tra
           if (Number.isFinite(d0) && Number.isFinite(d1)) {
             const dev3 = Math.hypot(Math.min(d0, d1), W.w[i]!);
             if (dev3 <= sustained * 1.3 + 1.5) sustained = Math.max(sustained, dev3);
+            // Spur deutlich schneller als das Gerät misst: Positionsfehler, dem Gerät glauben
+            else if (sustained > dev3 * 1.5 + 3) sustained = dev3;
           }
           if (sustained > vmax && sustained <= TUNING.maxPlausibleMs) {
             vmax = sustained;

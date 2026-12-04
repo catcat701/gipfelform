@@ -39,6 +39,8 @@ export interface SkiMapProps {
   replayIdx?: number;
   /** Bei der Wiedergabe der Position folgen. */
   follow?: boolean;
+  /** In einer scrollenden Seite: mit zwei Fingern verschieben, ein Finger scrollt die Seite. */
+  embedded?: boolean;
   className?: string;
 }
 
@@ -188,6 +190,12 @@ export default function SkiMap(props: SkiMapProps) {
       minZoom: 10,
       maxZoom: 17,
       interactive,
+      cooperativeGestures: interactive && !!p.embedded,
+      locale: {
+        'CooperativeGesturesHandler.MobileHelpText': 'Karte mit zwei Fingern bewegen',
+        'CooperativeGesturesHandler.WindowsHelpText': 'Strg + Scrollen zum Zoomen',
+        'CooperativeGesturesHandler.MacHelpText': '⌘ + Scrollen zum Zoomen',
+      },
       // Quellenangabe steht als Text unter bzw. auf der Karte (siehe MapAttribution)
       attributionControl: false,
       pitchWithRotate: false,

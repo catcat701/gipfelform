@@ -283,9 +283,10 @@ ion-list.gf-plain-list ion-item {
 
 .gf-preview-badge {
   position: fixed;
-  top: calc(env(safe-area-inset-top) + 2px);
-  left: 50%;
-  transform: translateX(-50%);
+  /* unten rechts über der Tab-Leiste – verdeckt keine Titel */
+  bottom: calc(var(--gf-tabbar-offset) + var(--gf-tabbar-height) + 10px);
+  right: 12px;
+  pointer-events: none;
   z-index: 1000;
   font-size: 11px;
   font-weight: 600;
@@ -316,4 +317,9 @@ ion-list.gf-plain-list ion-item {
   white-space: pre-wrap;
   font-size: var(--gf-footnote);
   color: var(--gf-label-2);
+}
+
+/* Lange Seitentitel: etwas kleiner statt abgeschnitten (z. B. „Fellhorn/Kanzelwand“) */
+ion-title.title-large.gf-title-long {
+  font-size: var(--gf-title1);
 }
