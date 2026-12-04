@@ -14,3 +14,6 @@ gipfelform-start*.json
 public/ocr/core/
 public/ocr/worker.min.js
 public/models/ort/
+
+# Rohdaten der Datenskripte (OSM, Höhenmodell)
+.cache/

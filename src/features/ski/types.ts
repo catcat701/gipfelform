@@ -21,9 +21,12 @@ export interface RunSummary {
   endT: number;
   startIdx: number;
   endIdx: number;
+  /** Hauptpiste (Gruppen-ID aus den Skidaten), falls erkannt. */
   pisteId?: string;
   pisteName?: string;
   difficulty?: Difficulty;
+  /** Alle befahrenen Pisten dieser Abfahrt. */
+  pistes?: string[];
   distanceM: number;
   verticalM: number;
   avgKmh: number;
@@ -35,11 +38,17 @@ export interface RunSummary {
 export interface LiftRide {
   startT: number;
   endT: number;
+  startIdx?: number;
+  endIdx?: number;
   liftId?: string;
+  /** Alle Sektionen, falls über mehrere Sektionen durchgefahren. */
+  liftIds?: string[];
   liftName?: string;
   verticalM: number;
   /** Wartezeit an der Talstation vor der Fahrt. */
   queueSec: number;
+  /** Aus einer Aufzeichnungslücke erschlossen (Start unten, weiter oben). */
+  inferred?: boolean;
 }
 
 export interface SkiDaySummary {
@@ -65,6 +74,10 @@ export interface SkiDaySummary {
   liftList?: LiftRide[];
   /** Index des Punkts mit der bestätigten Höchstgeschwindigkeit. */
   maxSpeedIdx?: number;
+  /** Anteil befahrener Strecke je Piste (0–1), für die Pisten-Checkliste. */
+  pisteCoverage?: Record<string, number>;
+  /** Aufzeichnungslücken in Minuten (z. B. iPhone gesperrt). */
+  gapMin?: number;
 }
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {

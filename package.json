@@ -17,7 +17,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "predev": "node scripts/copy-vendor.mjs",
     "prebuild": "node scripts/copy-vendor.mjs",
-    "photo-labels": "node --experimental-strip-types --no-warnings scripts/build-photo-labels.mjs"
+    "photo-labels": "node --experimental-strip-types --no-warnings scripts/build-photo-labels.mjs",
+    "ski-data": "node scripts/build-ski-data.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -43,6 +44,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "fake-indexeddb": "6.2.8",
+    "geotiff": "^3.0.5",
     "globals": "17.15.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
