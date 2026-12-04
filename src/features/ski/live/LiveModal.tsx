@@ -5,6 +5,7 @@ import { arrowUpOutline, cafeOutline, chevronDown, moonOutline, peopleOutline, s
 
 import { clock, prefersReducedMotion, useNow } from '../../../core/hooks';
 import { haptic } from '../../../core/device';
+import { native } from '../../../core/native';
 import { formatDuration, formatKm, formatKmh, formatMeters, formatNumber, NBSP, plural } from '../../../core/format';
 import type { PointActivity } from '../engine/analyze';
 import { liveTracker, useLiveTracker, type LiveSnapshot } from './liveTracker';
@@ -148,8 +149,9 @@ export function LiveModal({ isOpen, onClose, onFinished }: LiveModalProps) {
             </button>
           </div>
           <p className="gf-live-hint">
-            Lass das iPhone entsperrt – im Taschenmodus ist der Bildschirm schwarz und gegen Tippen gesperrt. Ist das iPhone
-            gesperrt, pausiert Safari die Aufzeichnung.
+            {native.isNative
+              ? 'Du kannst das iPhone ganz normal sperren – die Aufzeichnung läuft im Hintergrund weiter.'
+              : 'Lass das iPhone entsperrt – im Taschenmodus ist der Bildschirm schwarz und gegen Tippen gesperrt. Ist das iPhone gesperrt, pausiert Safari die Aufzeichnung.'}
           </p>
         </div>
       </IonContent>

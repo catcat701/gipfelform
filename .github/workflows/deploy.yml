@@ -21,13 +21,16 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npx vite build
+      # „npm run build“ kopiert vorher die Laufzeiten für Texterkennung und Foto-Erkennung
+      - run: npm run build
+      - name: Web-Teil der iOS-App bauen (Prüfung)
+        run: npx vite build --mode native
       - name: Build für GitHub Pages bereitstellen
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

@@ -17,3 +17,7 @@ public/models/ort/
 
 # Rohdaten der Datenskripte (OSM, Höhenmodell)
 .cache/
+
+# Web-Teil der iOS-App und das daraus erzeugte Xcode-Projekt (npm run ios:setup)
+dist-native/
+ios/

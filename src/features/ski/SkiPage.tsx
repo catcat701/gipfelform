@@ -3,6 +3,7 @@ import { IonIcon, IonItem, IonLabel, IonList, IonNavLink, IonNote, useIonToast }
 import { cloudUploadOutline, helpCircleOutline, mapOutline, radioButtonOn, snow, trophyOutline } from 'ionicons/icons';
 
 import { useApp } from '../../app/AppContext';
+import { native } from '../../core/native';
 import { skiSeasonOf, todayKey } from '../../core/dates';
 import { useNow } from '../../core/hooks';
 import { formatDuration, formatKm, formatKmh, formatMeters, formatNumber, formatShortDate, formatWeekdayShort, plural } from '../../core/format';
@@ -100,14 +101,16 @@ export function SkiPage() {
             />
           </>
         )}
-        <IonList inset className="gf-plain-list" aria-label="Hilfe">
-          <IonNavLink routerDirection="forward" component={() => <SkiHelpPage />}>
-            <IonItem button detail lines="none">
-              <IonIcon slot="start" icon={helpCircleOutline} className="mod-icon" aria-hidden="true" />
-              <IonLabel>Aufzeichnen bei gesperrtem iPhone</IonLabel>
-            </IonItem>
-          </IonNavLink>
-        </IonList>
+        {!native.isNative && (
+          <IonList inset className="gf-plain-list" aria-label="Hilfe">
+            <IonNavLink routerDirection="forward" component={() => <SkiHelpPage />}>
+              <IonItem button detail lines="none">
+                <IonIcon slot="start" icon={helpCircleOutline} className="mod-icon" aria-hidden="true" />
+                <IonLabel>Aufzeichnen bei gesperrtem iPhone</IonLabel>
+              </IonItem>
+            </IonNavLink>
+          </IonList>
+        )}
       </Card>
 
       <Card mod="mod-ski" icon={snow} title="Diese Saison">

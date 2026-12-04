@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.catcat701.gipfelform",
+  "appName": "Gipfelform",
+  "webDir": "dist-native",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f2f2f7",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#1b64be"
+    }
+  }
+}

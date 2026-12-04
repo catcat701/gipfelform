@@ -13,14 +13,22 @@ import './theme/app.css';
 import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import { preparePreview } from './dev/preview';
+import { installNativeBridge } from './core/native';
 
 // iOS-Darstellung überall (auch in der Vorschau am Rechner), Zurück-Wischen an.
 setupIonicReact({ mode: 'ios', swipeBackEnabled: true });
 
 const root = createRoot(document.getElementById('root')!);
 
-preparePreview()
-  .catch((err: unknown) => console.error('Vorschau konnte nicht vorbereitet werden', err))
+/** In der iOS-App die nativen Funktionen anschließen (Hintergrund-GPS, Haptik, Mitteilungen). */
+async function prepareNative(): Promise<void> {
+  if (!__NATIVE__) return;
+  const { createNativeBridge } = await import('./native/bridge');
+  installNativeBridge(createNativeBridge());
+}
+
+Promise.all([preparePreview(), prepareNative()])
+  .catch((err: unknown) => console.error('Start-Vorbereitung fehlgeschlagen', err))
   .finally(() => {
     root.render(
       <StrictMode>

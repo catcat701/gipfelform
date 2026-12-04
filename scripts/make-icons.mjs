@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 const svg = await readFile(new URL('./icon.svg', import.meta.url), 'utf8');
 const out = new URL('../public/icons/', import.meta.url);
 await mkdir(out, { recursive: true });
+await mkdir(new URL('../resources/', import.meta.url), { recursive: true });
 await writeFile(new URL('favicon.svg', out), svg);
 
 const targets = [
@@ -17,6 +18,8 @@ const targets = [
   { file: 'icon-512.png', size: 512, pad: 0 },
   // Maskierbar: Motiv in der sicheren Zone (80 %), Rand mit Himmelsfarbe
   { file: 'icon-maskable-512.png', size: 512, pad: 0.1 },
+  // App-Icon der iOS-App (Capacitor), nicht Teil der Webapp
+  { file: '../../resources/icon-1024.png', size: 1024, pad: 0 },
 ];
 
 const browser = await chromium.launch();

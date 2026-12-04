@@ -16,6 +16,7 @@ import { startWorkout as startWorkoutInDb, useActiveWorkout } from '../features/
 import { liveTracker, useLiveTracker } from '../features/ski/live/liveTracker';
 import { db } from '../core/db';
 import { useWakeLock } from '../core/device';
+import { native } from '../core/native';
 import { formatMeters, plural } from '../core/format';
 import { skiSeasonOf } from '../core/dates';
 
@@ -53,8 +54,9 @@ export function App() {
   const [liveOpen, setLiveOpen] = useState(false);
   const live = useLiveTracker();
   const [presentToast] = useIonToast();
-  // Während der Ski-Aufzeichnung bleibt der Bildschirm an (sonst pausiert Safari das GPS)
-  useWakeLock(live.status === 'tracking' || live.status === 'starting');
+  // Während der Ski-Aufzeichnung bleibt der Bildschirm an (sonst pausiert Safari das GPS).
+  // In der iOS-App läuft das GPS im Hintergrund weiter – dort darf das iPhone sperren.
+  useWakeLock((live.status === 'tracking' || live.status === 'starting') && !native.isNative);
   const activeWorkout = useActiveWorkout();
   const [onboardingRequested, setOnboardingRequested] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
