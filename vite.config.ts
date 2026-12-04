@@ -43,7 +43,22 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest,wasm}'],
+        // Große Zusatzdateien (Texterkennung, Foto-Modell, Karten) erst bei der
+        // ersten Nutzung laden und dann dauerhaft offline speichern.
+        globIgnores: ['ocr/**', 'models/**', 'tiles/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/(ocr|models|tiles)\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'gipfelform-extras', expiration: { maxEntries: 400 } },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'huggingface.co' || url.hostname.endsWith('.hf.co') || url.hostname.endsWith('huggingface.co'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'gipfelform-model-cdn', expiration: { maxEntries: 50 } },
+          },
+        ],
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
         // Ionic lädt Komponenten als einzelne Chunks nach – alle vorab cachen,

@@ -9,3 +9,7 @@ screenshots/
 # Persönliche Startdaten nie committen
 *.local.json
 gipfelform-start*.json
+
+# Aus node_modules kopiert (scripts/copy-vendor.mjs)
+public/ocr/core/
+public/ocr/worker.min.js

@@ -12,20 +12,25 @@
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm run test && vite build",
+    "check": "node scripts/copy-vendor.mjs && npm run typecheck && npm run lint && npm run test && vite build",
     "icons": "node scripts/make-icons.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "predev": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@ionic/react": "9.0.15",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
     "ionicons": "8.1.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "zxing-wasm": "3.1.8"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -22,6 +22,10 @@ export interface FoodItem {
   /** Eindeutiger Schlüssel: "bls:M111100", "off:4001234567890", "custom:7", "recipe:3". */
   key: string;
   name: string;
+  /** Vollständige Bezeichnung aus der Datenbank, wenn `name` ein Alltagsname ist. */
+  detail?: string;
+  /** Englische Bezeichnung (für die Foto-Erkennung). */
+  en?: string;
   brand?: string;
   source: FoodSource;
   per100: Nutrients;
