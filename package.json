@@ -16,7 +16,8 @@
     "icons": "node scripts/make-icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "predev": "node scripts/copy-vendor.mjs",
-    "prebuild": "node scripts/copy-vendor.mjs"
+    "prebuild": "node scripts/copy-vendor.mjs",
+    "photo-labels": "node --experimental-strip-types --no-warnings scripts/build-photo-labels.mjs"
   },
   "engines": {
     "node": ">=22"

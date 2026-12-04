@@ -46,7 +46,7 @@ export function FoodDetailSheet({ item, date, meals, meal: initialMeal, onClose,
     }
     await logFood(date, meal, item, grams);
     haptic('success');
-    void presentToast({ message: `${item.name} eingetragen (${meal})`, duration: 2500, position: 'top' });
+    void presentToast({ message: `${item.name} eingetragen (${meal})`, duration: 2000, position: 'bottom' });
     onLogged?.();
     onClose();
   };

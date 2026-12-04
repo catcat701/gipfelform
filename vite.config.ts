@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -13,6 +14,17 @@ export default defineConfig({
   base: BASE,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+  },
+  resolve: {
+    alias: [
+      // Die Foto-Erkennung rechnet nur auf der CPU (WebAssembly). Statt der
+      // WebGPU-Variante (27 MB) nehmen wir die schlanke WASM-Variante (14 MB),
+      // die die App selbst unter models/ort/ ausliefert.
+      {
+        find: /^onnxruntime-web\/webgpu$/,
+        replacement: fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', import.meta.url)),
+      },
+    ],
   },
   plugins: [
     react(),

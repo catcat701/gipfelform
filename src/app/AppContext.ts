@@ -9,6 +9,8 @@ export interface AppActions {
   /** Workout für einen Trainingstag starten (oder laufendes öffnen). */
   startWorkout: (dayId: string) => Promise<void>;
   openWorkout: () => void;
+  /** Lebensmittel erfassen (Suche, Foto, Barcode, Etikett, Text). */
+  openAddFood: (date: string, meal: string, mode?: 'suche' | 'text' | 'scan' | 'etikett' | 'foto') => void;
 }
 
 export const AppContext = createContext<AppActions>({
@@ -17,6 +19,7 @@ export const AppContext = createContext<AppActions>({
   openOnboarding: () => undefined,
   startWorkout: async () => undefined,
   openWorkout: () => undefined,
+  openAddFood: () => undefined,
 });
 
 export const useApp = () => useContext(AppContext);

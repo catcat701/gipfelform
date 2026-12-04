@@ -4,8 +4,10 @@
  * wenn du die Funktion zum ersten Mal benutzt, und danach offline gespeichert.
  */
 import zxingWasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+import type { readBarcodes } from 'zxing-wasm/reader';
+import type { createWorker } from 'tesseract.js';
 
-type ReadBarcodes = typeof import('zxing-wasm/reader').readBarcodes;
+type ReadBarcodes = typeof readBarcodes;
 let reader: Promise<ReadBarcodes> | null = null;
 
 async function getReader(): Promise<ReadBarcodes> {
@@ -23,7 +25,7 @@ export async function scanBarcode(image: ImageData): Promise<string | undefined>
   return results.find((r) => r.isValid)?.text;
 }
 
-type TesseractWorker = Awaited<ReturnType<typeof import('tesseract.js').createWorker>>;
+type TesseractWorker = Awaited<ReturnType<typeof createWorker>>;
 let worker: Promise<TesseractWorker> | null = null;
 
 /** Texterkennung (Deutsch) für ein Foto der Nährwerttabelle. */

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { IonIcon, useIonActionSheet, useIonToast } from '@ionic/react';
 import { closeCircle, swapHorizontal } from 'ionicons/icons';
 
-import { formatNumber } from '../../core/format';
+import { formatKcal, formatNumber } from '../../core/format';
 import { haptic } from '../../core/device';
 import { parseDecimal } from '../body/useWeightPrompt';
 import type { FoodIndex, UsageInfo } from './foodDb';
@@ -75,7 +75,12 @@ export function FreeTextPanel({ index, usage, date, meal, onDone }: { index: Foo
                 ) : (
                   <span className="gf-form-error">Nicht gefunden – bitte über die Suche eintragen.</span>
                 )}
-                {it.portionLabel && <span className="gf-secondary gf-footnote">{it.portionLabel}</span>}
+                {it.food && (
+                  <span className="gf-secondary gf-footnote gf-num">
+                    {it.portionLabel ? `${it.portionLabel} · ` : ''}
+                    {formatKcal(it.food.per100.kcal * (it.grams / 100))}
+                  </span>
+                )}
               </div>
               {it.food && (
                 <label className="gf-parsed-grams">

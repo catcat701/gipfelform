@@ -13,6 +13,8 @@ import { SkiPage } from '../features/ski/SkiPage';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { OnboardingModal } from '../features/onboarding/OnboardingModal';
 import { WorkoutModal } from '../features/training/WorkoutModal';
+import { AddFoodModal, type AddMode } from '../features/nutrition/AddFoodModal';
+import { DEFAULT_MEAL_SLOTS } from '../core/store';
 import { startWorkout as startWorkoutInDb, useActiveWorkout } from '../features/training/trainingStore';
 
 const TAB_KEY = 'gipfelform.lastTab';
@@ -36,6 +38,7 @@ export function App() {
   const [tab, setTab] = useState<TabId>(initialTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [workoutOpen, setWorkoutOpen] = useState(false);
+  const [addFood, setAddFood] = useState<{ date: string; meal: string; mode: AddMode } | null>(null);
   const activeWorkout = useActiveWorkout();
   const [onboardingRequested, setOnboardingRequested] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
@@ -65,6 +68,7 @@ export function App() {
         setWorkoutOpen(true);
       },
       openWorkout: () => setWorkoutOpen(true),
+      openAddFood: (date: string, meal: string, mode: AddMode = 'suche') => setAddFood({ date, meal, mode }),
     }),
     [selectTab],
   );
@@ -117,6 +121,17 @@ export function App() {
 
         <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
         <WorkoutModal workout={activeWorkout} isOpen={workoutOpen && !!activeWorkout} onClose={() => setWorkoutOpen(false)} />
+        {addFood && (
+          <AddFoodModal
+            key={`${addFood.date}-${addFood.meal}-${addFood.mode}`}
+            isOpen
+            date={addFood.date}
+            meal={addFood.meal}
+            meals={profile?.mealSlots ?? DEFAULT_MEAL_SLOTS}
+            initialMode={addFood.mode}
+            onClose={() => setAddFood(null)}
+          />
+        )}
         <OnboardingModal
           isOpen={onboardingOpen}
           onClose={() => {

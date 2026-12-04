@@ -13,3 +13,4 @@ gipfelform-start*.json
 # Aus node_modules kopiert (scripts/copy-vendor.mjs)
 public/ocr/core/
 public/ocr/worker.min.js
+public/models/ort/

@@ -32,6 +32,8 @@ export interface TargetSettings {
   waterMl: number;
   /** Zusätzliches Trinkziel an Skitagen. */
   waterSkiBonusMl: number;
+  /** Korrektur aus dem adaptiven Bedarf (kcal/Tag), vom Nutzer übernommen. */
+  kcalOffset?: number;
 }
 
 export interface Targets {
@@ -176,6 +178,7 @@ export function targetsFor(body: BodyData, settings: TargetSettings, dayType: Da
   let kcal = maintenanceKcal(body, settings.activity) + goalAdjustmentKcal(settings.goal, settings.ratePctPerWeek, body.weightKg);
   if (dayType === 'training') kcal += trainingKcal(body.weightKg, ctx.trainingMin ?? 60);
   if (dayType === 'ski') kcal += ctx.skiExtraKcal ?? skiExtraKcal(body, settings.activity, ctx.skiPhases);
+  kcal += settings.kcalOffset ?? 0;
   kcal = roundTo(kcal, 10);
   const macros = macrosFor(kcal, body.weightKg, proteinPerKgFor(settings), settings.fatShare);
   return {

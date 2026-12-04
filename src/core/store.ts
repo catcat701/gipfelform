@@ -53,6 +53,7 @@ export function settingsOf(profile: Profile): TargetSettings {
     fiberG: profile.fiberG,
     waterMl: profile.waterMl,
     waterSkiBonusMl: profile.waterSkiBonusMl,
+    ...(profile.tdeeOffsetKcal ? { kcalOffset: profile.tdeeOffsetKcal } : {}),
   };
 }
 
