@@ -130,7 +130,7 @@ export function BarcodePanel({ onFound }: { onFound: (item: FoodItem) => void })
       {state.kind === 'error' && <p className="gf-form-error">{state.message}</p>}
       {state.kind === 'offline' && (
         <p className="gf-form-warning" role="status">
-          Kein Internet – den Code {state.code} kann ich gerade nicht nachschlagen. Später erneut scannen oder unten selbst anlegen.
+          Den Code {state.code} kann ich gerade nicht online nachschlagen (kein Internet oder in den Einstellungen ausgeschaltet). Später erneut scannen oder unten selbst anlegen.
         </p>
       )}
 

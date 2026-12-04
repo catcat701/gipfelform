@@ -456,3 +456,28 @@
 .gf-quick-add .gf-button {
   white-space: nowrap;
 }
+
+.gf-adaptive {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.gf-adaptive > div {
+  background: var(--gf-surface-2);
+  border-radius: var(--gf-radius-control);
+  padding: 8px 12px;
+}
+.gf-adaptive dt {
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+.gf-adaptive dd {
+  margin: 2px 0 0;
+  font-size: var(--gf-title3);
+  font-weight: 700;
+}
+
+.gf-stats-range {
+  margin: 0 0 12px;
+}

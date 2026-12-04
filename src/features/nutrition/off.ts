@@ -3,7 +3,7 @@
  * Schlüssel; Daten unter ODbL). Jedes Ergebnis wird lokal gespeichert – beim
  * nächsten Scan klappt es auch ohne Netz.
  */
-import { db } from '../../core/db';
+import { db, getSetting } from '../../core/db';
 import type { FoodItem, Portion } from './foodTypes';
 
 interface OffProduct {
@@ -79,9 +79,13 @@ export type LookupResult =
   | { status: 'offline' };
 
 /** Erst im lokalen Speicher, dann online nachschlagen. */
+/** Einstellung: Barcodes online bei Open Food Facts nachschlagen (Standard: an). */
+export const OFF_SETTING = 'nutrition.off.enabled';
+
 export async function lookupBarcode(barcode: string): Promise<LookupResult> {
   const cached = await db.productCache.get(barcode);
   if (cached) return cached.item ? { status: 'found', item: cached.item, fromCache: true } : { status: 'unknown' };
+  if (!(await getSetting(OFF_SETTING, true))) return { status: 'offline' };
   try {
     const fields = 'product_name,product_name_de,generic_name_de,brands,quantity,serving_size,serving_quantity,nutriments';
     const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=${fields}`);

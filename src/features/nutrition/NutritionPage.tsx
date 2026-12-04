@@ -8,12 +8,13 @@ import {
   IonItemSliding,
   IonLabel,
   IonList,
+  IonNavLink,
   IonNote,
   useIonActionSheet,
   useIonAlert,
   useIonToast,
 } from '@ionic/react';
-import { add, cameraOutline, chevronBack, chevronForward, ellipsisHorizontal, scaleOutline, water } from 'ionicons/icons';
+import { add, cameraOutline, chevronBack, chevronForward, ellipsisHorizontal, scaleOutline, statsChartOutline, water } from 'ionicons/icons';
 import { useLiveQuery } from 'dexie-react-hooks';
 
 import { useApp } from '../../app/AppContext';
@@ -28,6 +29,7 @@ import { parseDecimal, useWeightPrompt } from '../body/useWeightPrompt';
 import { Card } from '../../ui/Card';
 import { MeterList } from '../../ui/Meter';
 import { Page } from '../../ui/Page';
+import { StatsPage } from '../stats/StatsPage';
 import { Ring } from '../../ui/Ring';
 import './nutrition.css';
 import './food.css';
@@ -44,6 +46,13 @@ export function NutritionPage() {
   return (
     <Page
       title="Ernährung"
+      actions={
+        <IonNavLink routerDirection="forward" component={() => <StatsPage />}>
+          <IonButton aria-label="Statistik">
+            <IonIcon slot="icon-only" icon={statsChartOutline} />
+          </IonButton>
+        </IonNavLink>
+      }
       subtitle={
         <span className="gf-daynav">
           <IonButton fill="clear" size="small" onClick={() => setDate(addDays(date, -1))} aria-label="Vorheriger Tag">

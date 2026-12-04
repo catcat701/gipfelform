@@ -25,3 +25,18 @@
   opacity: 0.55;
   cursor: default;
 }
+.gf-settings-icon {
+  color: var(--gf-ski-strong);
+  font-size: 22px;
+}
+.gf-settings-intro {
+  margin: 4px 20px 8px;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+}
+.gf-settings-footer {
+  text-align: center;
+  font-size: var(--gf-footnote);
+  color: var(--gf-label-2);
+  margin: 18px 0 calc(env(safe-area-inset-bottom) + 24px);
+}
